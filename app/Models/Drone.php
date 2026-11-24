@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\DroneFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Drone extends Model
+{
+    /** @use HasFactory<DroneFactory> */
+    use HasFactory, softDeletes;
+    //protected $table = 'drones';
+    protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since','last_ping'];
+
+    protected function casts(): array
+    {
+        return [
+            'battery_level' => 'integer',
+            'is_active' => 'boolean',
+            'active_since' => 'datetime',
+            'last_ping' => 'datetime',
+        ];
+    }
+
+    public function factory(): BelongsTo
+    {
+        return $this->belongsTo(Factory::class);
+    }
+    public function history(): HasMany
+    {
+        return $this->hasMany(History::class);
+    }
+}
