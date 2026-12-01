@@ -25,7 +25,7 @@ class Machine extends Model
     }
     public function belongsToFactory() : BelongsTo
     {
-        return $this->belongsTo(Factory::class);
+        return $this->belongsTo(Factory::class, 'factory_id');
     }
     public function history(): HasMany
     {
