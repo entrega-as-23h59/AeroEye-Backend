@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Drone extends Model
 {
     /** @use HasFactory<DroneFactory> */
-    use HasFactory, softDeletes;
+    use HasFactory, SoftDeletes;
     //protected $table = 'drones';
     protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since','last_ping'];
 
@@ -26,9 +26,9 @@ class Drone extends Model
         ];
     }
 
-    public function factory(): BelongsTo
+    public function belongsToFactory(): BelongsTo
     {
-        return $this->belongsTo(Factory::class);
+        return $this->belongsTo(Factory::class, 'factory_id');
     }
     public function history(): HasMany
     {
