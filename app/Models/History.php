@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class History extends Model
 {
     /** @use HasFactory<HistoryFactory> */
-    use HasFactory, softDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'history';
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\EnterpriseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,8 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enterprise extends Model
 {
-    /** @use HasFactory<\Database\Factories\EnterpriseFactory> */
-    use HasFactory, softDeletes;
+    /** @use HasFactory<EnterpriseFactory> */
+    use HasFactory, SoftDeletes;
 
     //protected $table = 'enterprises';
 

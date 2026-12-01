@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Factory extends Model
 {
     /** @use HasFactory<FactoryFactory> */
-    use HasFactory, softDeletes;
+    use HasFactory, SoftDeletes;
     //protected $table = 'factories';
     protected $fillable = ['enterprise_id', 'name', 'code', 'location'];
 
@@ -34,7 +34,7 @@ class Factory extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class)->withTimestamps();
     }
 
 

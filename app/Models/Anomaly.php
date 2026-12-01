@@ -13,16 +13,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Anomaly extends Model
 {
     /** @use HasFactory<AnomalyFactory> */
-    use HasFactory, softDeletes;
+    use HasFactory, SoftDeletes;
 
     //protected $table = 'anomalies';
+
+    protected $fillable = [
+        'history_id',
+        'technician_id',
+        'type',
+        'status',
+        'media_path',
+        'annotations',
+        'solved_at',
+    ];
     protected function casts(): array
     {
         return [
             'type' => AnomalyType::class,
             'status' => AnomalyStatus::class,
             'annotations' => 'array',
-            'detected_at' => 'datetime',
             'solved_at' => 'datetime',
         ];
     }

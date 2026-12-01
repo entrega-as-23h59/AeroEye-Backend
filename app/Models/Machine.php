@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Machine extends Model
 {
     /** @use HasFactory<MachineFactory> */
-    use HasFactory, softDeletes;
+    use HasFactory, SoftDeletes;
     //protected $table = 'machines';
     protected $fillable = ['factory_id', 'name', 'code', 'location', 'max_temperature', 'max_noise'];
     protected function casts(): array
@@ -23,7 +23,7 @@ class Machine extends Model
             'max_noise' => 'float',
         ];
     }
-    public function factory() : BelongsTo
+    public function belongsToFactory() : BelongsTo
     {
         return $this->belongsTo(Factory::class);
     }
