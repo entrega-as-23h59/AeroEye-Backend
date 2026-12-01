@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Enterprise;
 use App\Models\Factory;
 use App\Models\User;
@@ -14,9 +15,7 @@ class FactorySeeder extends Seeder
      */
     public function run(): void
     {
-        $firstEnterprise = Enterprise::where('code', 'AURORA')->firstOrFail();
-        $secondEnterprise = Enterprise::where('code', 'DELTA')->firstOrFail();
-        $thirdEnterprise = Enterprise::where('code', 'VEGA')->firstOrFail();
+        [$firstEnterprise, $secondEnterprise, $thirdEnterprise] = Enterprise::orderBy('id')->take(3)->get()->all();
 
         $factories = [
             [
@@ -49,12 +48,10 @@ class FactorySeeder extends Seeder
             );
         }
 
-        $manager = User::where('email', 'marina.costa@aeroye.test')->firstOrFail();
-        $operator = User::where('email', 'otavio.santos@aeroye.test')->firstOrFail();
+        $manager = User::where('role', UserRole::Manager)->firstOrFail();
+        $operator = User::where('role', UserRole::Operator)->firstOrFail();
 
-        $firstFactory = Factory::where('code', 'SP-01')->firstOrFail();
-        $secondFactory = Factory::where('code', 'CWB-01')->firstOrFail();
-        $thirdFactory = Factory::where('code', 'REC-01')->firstOrFail();
+        [$firstFactory, $secondFactory, $thirdFactory] = Factory::orderBy('id')->take(3)->get()->all();
 
         $firstFactory->users()->sync([$manager->id]);
         $secondFactory->users()->sync([$operator->id]);

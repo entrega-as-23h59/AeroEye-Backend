@@ -10,6 +10,7 @@ use App\Models\History;
 use App\Models\Machine;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use App\Enums\UserRole;
 
 class AnomalySeeder extends Seeder
 {
@@ -18,13 +19,11 @@ class AnomalySeeder extends Seeder
      */
     public function run(): void
     {
-        $firstMachine = Machine::where('code', 'TRN-02')->firstOrFail();
-        $secondMachine = Machine::where('code', 'CMP-03')->firstOrFail();
+        [$firstMachine, $secondMachine] = Machine::orderBy('id')->take(2)->get()->all();
 
-        $firstDrone = Drone::where('serial_number', 'DRN-CWB-0002')->firstOrFail();
-        $secondDrone = Drone::where('serial_number', 'DRN-REC-0003')->firstOrFail();
+        [$firstDrone, $secondDrone] = Drone::orderBy('id')->take(2)->get()->all();
 
-        $technician = User::where('email', 'carla.souza@aeroye.test')->firstOrFail();
+        $technician = User::where('role', UserRole::Technician)->firstOrFail();
 
         $firstHistory = History::where('machine_id', $firstMachine->id)
             ->where('drone_id', $firstDrone->id)
@@ -41,7 +40,7 @@ class AnomalySeeder extends Seeder
                 'type' => AnomalyType::Noise,
                 'status' => AnomalyStatus::Detected,
                 'media_path' => null,
-                'annotations' => [],
+                'annotations' => null,
                 'solved_at' => null,
             ],
             [
@@ -50,7 +49,7 @@ class AnomalySeeder extends Seeder
                 'type' => AnomalyType::Temperature,
                 'status' => AnomalyStatus::InProgress,
                 'media_path' => null,
-                'annotations' => [],
+                'annotations' => null,
                 'solved_at' => null,
             ],
             [
@@ -59,7 +58,7 @@ class AnomalySeeder extends Seeder
                 'type' => AnomalyType::Noise,
                 'status' => AnomalyStatus::Detected,
                 'media_path' => null,
-                'annotations' => [],
+                'annotations' => null,
                 'solved_at' => null,
             ],
         ];

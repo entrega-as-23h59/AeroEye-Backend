@@ -13,9 +13,7 @@ class DroneSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstFactory = Factory::where('code', 'SP-01')->firstOrFail();
-        $secondFactory = Factory::where('code', 'CWB-01')->firstOrFail();
-        $thirdFactory = Factory::where('code', 'REC-01')->firstOrFail();
+        [$firstFactory, $secondFactory, $thirdFactory] = Factory::orderBy('id')->take(3)->get()->all();
 
         $drones = [
             [

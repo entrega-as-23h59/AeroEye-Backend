@@ -14,14 +14,9 @@ class HistorySeeder extends Seeder
      */
     public function run(): void
     {
-        $firstMachine = Machine::where('code', 'PRS-01')->firstOrFail();
-        $secondMachine = Machine::where('code', 'TRN-02')->firstOrFail();
-        $thirdMachine = Machine::where('code', 'CMP-03')->firstOrFail();
+        [$firstMachine, $secondMachine, $thirdMachine] = Machine::orderBy('id')->take(3)->get()->all();
 
-        $firstDrone = Drone::where('serial_number', 'DRN-SP-0001')->firstOrFail();
-        $secondDrone = Drone::where('serial_number', 'DRN-CWB-0002')->firstOrFail();
-        $thirdDrone = Drone::where('serial_number', 'DRN-REC-0003')->firstOrFail();
-
+        [$firstDrone, $secondDrone, $thirdDrone] = Drone::orderBy('id')->take(3)->get()->all();
         $history = [
             [
                 'machine_id' => $firstMachine->id,

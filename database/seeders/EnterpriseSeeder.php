@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Enterprise;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -13,9 +14,7 @@ class EnterpriseSeeder extends Seeder
      */
     public function run(): void
     {
-        $firstAdmin = User::where('email', 'ana.lima@aeroye.test')->firstOrFail();
-        $secondAdmin = User::where('email', 'bruno.almeida@aeroye.test')->firstOrFail();
-        $thirdAdmin = User::where('email', 'diego.rocha@aeroye.test')->firstOrFail();
+        [$firstAdmin, $secondAdmin, $thirdAdmin] = User::where('role', UserRole::Admin)->orderBy('id')->take(3)->get()->all();
 
         $enterprises = [
             [
