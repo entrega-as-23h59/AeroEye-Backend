@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('enterprise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('code');
-            $table->string('location');
+            $table->string('location')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

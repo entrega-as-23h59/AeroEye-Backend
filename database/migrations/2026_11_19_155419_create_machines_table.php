@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('factory_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('code');
-            $table->string('location');
+            $table->string('location')->nullable();
             $table->decimal('max_temperature', 5, 2);
             $table->decimal('max_noise', 5, 2);
 
