@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -48,5 +49,28 @@ class User extends Authenticatable
     public function assignedAnomalies() : HasMany
     {
         return $this->hasMany(Anomaly::class, 'technician_id');
+    }
+
+    public function hasRole(UserRole ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+    public function scopeVisibleTo(Builder $query, User $viewer): Builder
+    {
+        return match (true) {
+            $viewer->hasRole(UserRole::SuperAdmin) => $query,
+
+            $viewer->hasRole(UserRole::Admin) => $query->where(function ($q) use ($viewer) {
+                $q->where('users.id', $viewer->id)
+                    ->orWhereHas('factories.enterprise', fn ($e) => $e->where('user_id', $viewer->id));
+            }),
+
+            $viewer->hasRole(UserRole::Manager, UserRole::Operator) => $query->where(function ($q) use ($viewer) {
+                $q->where('users.id', $viewer->id)
+                    ->orWhereHas('factories.users', fn ($u) => $u->where('users.id', $viewer->id));
+            }),
+
+            default => $query->where('users.id', $viewer->id),
+        };
     }
 }
