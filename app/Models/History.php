@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @method static Builder<History> visibleTo(User $user)
+ */
 class History extends Model
 {
     /** @use HasFactory<HistoryFactory> */

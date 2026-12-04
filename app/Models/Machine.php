@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @method static Builder<Machine> visibleTo(User $user)
+ */
 class Machine extends Model
 {
     /** @use HasFactory<MachineFactory> */

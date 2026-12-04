@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @method static Builder<Drone> visibleTo(User $user)
+ */
 class Drone extends Model
 {
     /** @use HasFactory<DroneFactory> */
