@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @method static Builder<Anomaly> visibleTo(User $user)
+ */
 class Anomaly extends Model
 {
     /** @use HasFactory<AnomalyFactory> */
     use HasFactory, SoftDeletes;
 
-    //protected $table = 'anomalies';
+    // protected $table = 'anomalies';
 
     protected $fillable = [
         'history_id',
@@ -28,6 +31,7 @@ class Anomaly extends Model
         'annotations',
         'solved_at',
     ];
+
     protected function casts(): array
     {
         return [
@@ -37,6 +41,7 @@ class Anomaly extends Model
             'solved_at' => 'datetime',
         ];
     }
+
     public function history(): BelongsTo
     {
         return $this->belongsTo(History::class);
@@ -68,5 +73,4 @@ class Anomaly extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
-
 }
