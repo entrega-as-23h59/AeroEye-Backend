@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFactoryRequest;
+use App\Http\Requests\UpdateFactoryRequest;
+use App\Http\Resources\FactoryResource;
+use App\Models\Factory;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+
+class FactoryController extends Controller
+{
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Factory::class);
+
+        return FactoryResource::collection(
+            Factory::visibleTo($request->user())->latest()->paginate(15)
+        );
+    }
+
+    public function store(StoreFactoryRequest $request): JsonResponse
+    {
+        Gate::authorize('create', Factory::class);
+
+        $factory = Factory::create($request->validated());
+
+        return (new FactoryResource($factory))->response()->setStatusCode(201);
+    }
+
+    public function show(Factory $factory): FactoryResource
+    {
+        Gate::authorize('view', $factory);
+
+        return new FactoryResource($factory);
+    }
+
+    public function update(UpdateFactoryRequest $request, Factory $factory): FactoryResource
+    {
+        Gate::authorize('update', $factory);
+
+        $factory->update($request->validated());
+
+        return new FactoryResource($factory);
+    }
+
+    public function destroy(Factory $factory): Response
+    {
+        Gate::authorize('delete', $factory);
+
+        $factory->delete();
+
+        return response()->noContent();
+    }
+
+    public function restore(Factory $factory): FactoryResource
+    {
+        Gate::authorize('restore', $factory);
+
+        $factory->restore();
+
+        return new FactoryResource($factory);
+    }
+
+    public function forceDelete(Factory $factory): Response
+    {
+        Gate::authorize('forceDelete', $factory);
+
+        $factory->forceDelete();
+
+        return response()->noContent();
+    }
+}

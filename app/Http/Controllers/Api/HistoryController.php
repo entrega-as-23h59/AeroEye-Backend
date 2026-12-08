@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreHistoryRequest;
+use App\Http\Requests\UpdateHistoryRequest;
+use App\Http\Resources\HistoryResource;
+use App\Models\History;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+
+class HistoryController extends Controller
+{
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', History::class);
+
+        return HistoryResource::collection(
+            History::visibleTo($request->user())->latest()->paginate(15)
+        );
+    }
+
+    public function store(StoreHistoryRequest $request): JsonResponse
+    {
+        Gate::authorize('create', History::class);
+
+        $history = History::create($request->validated());
+
+        return (new HistoryResource($history))->response()->setStatusCode(201);
+    }
+
+    public function show(History $history): HistoryResource
+    {
+        Gate::authorize('view', $history);
+
+        return new HistoryResource($history);
+    }
+
+    public function update(UpdateHistoryRequest $request, History $history): HistoryResource
+    {
+        Gate::authorize('update', $history);
+
+        $history->update($request->validated());
+
+        return new HistoryResource($history);
+    }
+
+    public function destroy(History $history): Response
+    {
+        Gate::authorize('delete', $history);
+
+        $history->delete();
+
+        return response()->noContent();
+    }
+
+    public function restore(History $history): HistoryResource
+    {
+        Gate::authorize('restore', $history);
+
+        $history->restore();
+
+        return new HistoryResource($history);
+    }
+
+    public function forceDelete(History $history): Response
+    {
+        Gate::authorize('forceDelete', $history);
+
+        $history->forceDelete();
+
+        return response()->noContent();
+    }
+}

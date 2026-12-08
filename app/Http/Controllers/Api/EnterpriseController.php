@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEnterpriseRequest;
+use App\Http\Requests\UpdateEnterpriseRequest;
+use App\Http\Resources\EnterpriseResource;
+use App\Models\Enterprise;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+
+class EnterpriseController extends Controller
+{
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Enterprise::class);
+
+        return EnterpriseResource::collection(
+            Enterprise::visibleTo($request->user())->latest()->paginate(15)
+        );
+    }
+
+    public function store(StoreEnterpriseRequest $request): JsonResponse
+    {
+        Gate::authorize('create', Enterprise::class);
+
+        $enterprise = Enterprise::create($request->validated());
+
+        return (new EnterpriseResource($enterprise))->response()->setStatusCode(201);
+    }
+
+    public function show(Enterprise $enterprise): EnterpriseResource
+    {
+        Gate::authorize('view', $enterprise);
+
+        return new EnterpriseResource($enterprise);
+    }
+
+    public function update(UpdateEnterpriseRequest $request, Enterprise $enterprise): EnterpriseResource
+    {
+        Gate::authorize('update', $enterprise);
+
+        $enterprise->update($request->validated());
+
+        return new EnterpriseResource($enterprise);
+    }
+
+    public function destroy(Enterprise $enterprise): Response
+    {
+        Gate::authorize('delete', $enterprise);
+
+        $enterprise->delete();
+
+        return response()->noContent();
+    }
+
+    public function restore(Enterprise $enterprise): EnterpriseResource
+    {
+        Gate::authorize('restore', $enterprise);
+
+        $enterprise->restore();
+
+        return new EnterpriseResource($enterprise);
+    }
+
+    public function forceDelete(Enterprise $enterprise): Response
+    {
+        Gate::authorize('forceDelete', $enterprise);
+
+        $enterprise->forceDelete();
+
+        return response()->noContent();
+    }
+}
