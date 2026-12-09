@@ -29,7 +29,7 @@ class UserPolicy
 
     public function update(User $user, User $target): bool
     {
-        return $user->is($target);
+        return $user->is($target) || $this->canManage($user, $target);
     }
 
     public function delete(User $user, User $target): bool
@@ -49,23 +49,13 @@ class UserPolicy
 
     private function canManage(User $user, User $target, bool $withTrashed = false): bool
     {
-        if ($user->is($target)) {
+        if ($user->is($target) || ! $user->outranks($target)) {
             return false;
         }
 
-        $visible = User::visibleTo($user)
-            ->when($withTrashed, fn ($q) => $q->withTrashed())
+        return User::visibleTo($user)
+            ->when($withTrashed, fn ($query) => $query->withTrashed())
             ->whereKey($target->id)
             ->exists();
-
-        if (! $visible) {
-            return false;
-        }
-
-        return match (true) {
-            $user->hasRole(UserRole::Admin) => $target->hasRole(UserRole::Manager, UserRole::Operator),
-            $user->hasRole(UserRole::Manager) => $target->hasRole(UserRole::Operator),
-            default => false,
-        };
     }
 }

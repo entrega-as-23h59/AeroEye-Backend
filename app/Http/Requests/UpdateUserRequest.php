@@ -40,7 +40,11 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($user),
             ],
             'password' => ['sometimes', 'string', 'min:8'],
-            'role' => ['sometimes', Rule::enum(UserRole::class)],
+            'role' => [
+                Rule::prohibitedIf($this->user()->is($user)),
+                'sometimes',
+                Rule::enum(UserRole::class)->only($this->user()->role->assignableRoles()),
+            ],
             'photo_path' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }

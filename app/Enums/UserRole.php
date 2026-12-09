@@ -6,4 +6,25 @@ enum UserRole: string {
     case Manager = 'manager';
     case Operator = 'operator';
     case Technician = 'technician';
+
+    public function rank(): int
+    {
+        return match ($this) {
+            self::SuperAdmin => 3,
+            self::Admin => 2,
+            self::Manager => 1,
+            self::Operator, self::Technician => 0,
+        };
+    }
+    public function outranks(self $other): bool
+    {
+        return $this->rank() > $other->rank();
+    }
+    public function assignableRoles(): array
+    {
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $role): bool => $this->outranks($role),
+        ));
+    }
 }

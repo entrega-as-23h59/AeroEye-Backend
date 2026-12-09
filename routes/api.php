@@ -1,12 +1,44 @@
 <?php
 
+use App\Http\Controllers\Api\AnomalyController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DroneController;
+use App\Http\Controllers\Api\EnterpriseController;
+use App\Http\Controllers\Api\FactoryController;
+use App\Http\Controllers\Api\HistoryController;
+use App\Http\Controllers\Api\MachineController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::apiResources([
+        'enterprises' => EnterpriseController::class,
+        'factories' => FactoryController::class,
+        'machines' => MachineController::class,
+        'drones' => DroneController::class,
+        'history' => HistoryController::class,
+        'anomalies' => AnomalyController::class,
+        'users' => UserController::class
+    ]);
+
+    Route::patch('enterprises/{enterprise}/restore', [EnterpriseController::class, 'restore'])->withTrashed()->name('enterprises.restore');
+    Route::delete('enterprises/{enterprise}/force', [EnterpriseController::class, 'forceDelete'])->withTrashed()->name('enterprises.force-delete');
+    Route::patch('factories/{factory}/restore', [FactoryController::class, 'restore'])->withTrashed()->name('factories.restore');
+    Route::delete('factories/{factory}/force', [FactoryController::class, 'forceDelete'])->withTrashed()->name('factories.force-delete');
+    Route::patch('machines/{machine}/restore', [MachineController::class, 'restore'])->withTrashed()->name('machines.restore');
+    Route::delete('machines/{machine}/force', [MachineController::class, 'forceDelete'])->withTrashed()->name('machines.force-delete');
+    Route::patch('drones/{drone}/restore', [DroneController::class, 'restore'])->withTrashed()->name('drones.restore');
+    Route::delete('drones/{drone}/force', [DroneController::class, 'forceDelete'])->withTrashed()->name('drones.force-delete');
+    Route::patch('history/{history}/restore', [HistoryController::class, 'restore'])->withTrashed()->name('history.restore');
+    Route::delete('history/{history}/force', [HistoryController::class, 'forceDelete'])->withTrashed()->name('history.force-delete');
+    Route::patch('anomalies/{anomaly}/restore', [AnomalyController::class, 'restore'])->withTrashed()->name('anomalies.restore');
+    Route::delete('anomalies/{anomaly}/force', [AnomalyController::class, 'forceDelete'])->withTrashed()->name('anomalies.force-delete');
+    Route::patch('users/{user}/restore', [UserController::class, 'restore'])->withTrashed()->name('users.restore');
+    Route::delete('users/{user}/force', [UserController::class, 'forceDelete'])->withTrashed()->name('users.force-delete');
 });

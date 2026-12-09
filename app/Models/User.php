@@ -58,6 +58,10 @@ class User extends Authenticatable
     {
         return in_array($this->role, $roles, true);
     }
+    public function outranks(User $other): bool
+    {
+        return $this->role->outranks($other->role);
+    }
     public function scopeVisibleTo(Builder $query, User $viewer): Builder
     {
         return match (true) {
