@@ -39,6 +39,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('history/{history}/force', [HistoryController::class, 'forceDelete'])->withTrashed()->name('history.force-delete');
     Route::patch('anomalies/{anomaly}/restore', [AnomalyController::class, 'restore'])->withTrashed()->name('anomalies.restore');
     Route::delete('anomalies/{anomaly}/force', [AnomalyController::class, 'forceDelete'])->withTrashed()->name('anomalies.force-delete');
+    Route::patch('drones/{drone}/activate', [DroneController::class, 'activate'])->name('drones.activate');
+    Route::patch('drones/{drone}/deactivate', [DroneController::class, 'deactivate'])->name('drones.deactivate');
+    Route::patch('users/{user}/role', [UserController::class, 'changeRole'])->name('users.change-role');
     Route::patch('users/{user}/restore', [UserController::class, 'restore'])->withTrashed()->name('users.restore');
     Route::delete('users/{user}/force', [UserController::class, 'forceDelete'])->withTrashed()->name('users.force-delete');
 });

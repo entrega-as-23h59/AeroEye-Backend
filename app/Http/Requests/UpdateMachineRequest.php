@@ -28,10 +28,8 @@ class UpdateMachineRequest extends FormRequest
     public function rules(): array
     {
         $machine = $this->route('machine');
-        $factoryId = $this->input('factory_id', $machine?->factory_id);
 
         return [
-            'factory_id' => ['sometimes', 'integer', 'exists:factories,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'code' => [
                 'sometimes',
@@ -39,7 +37,7 @@ class UpdateMachineRequest extends FormRequest
                 'max:255',
                 Rule::unique('machines', 'code')
                     ->ignore($machine)
-                    ->where('factory_id', $factoryId),
+                    ->where('factory_id', $machine?->factory_id),
             ],
             'location' => ['sometimes', 'string', 'max:255'],
             'max_temperature' => ['sometimes', 'numeric', 'between:0,999.99'],

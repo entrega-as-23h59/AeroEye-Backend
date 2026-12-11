@@ -28,8 +28,6 @@ class StoreDroneRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'serial_number' => ['required', 'string', 'max:255', 'unique:drones,serial_number'],
             'battery_level' => ['nullable', 'integer', 'between:0,100'],
-            'is_active' => ['sometimes', 'boolean'],
-            'active_since' => ['nullable', 'date'],
             'last_ping' => ['nullable', 'date'],
         ];
     }

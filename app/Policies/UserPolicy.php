@@ -29,7 +29,12 @@ class UserPolicy
 
     public function update(User $user, User $target): bool
     {
-        return $user->is($target) || $this->canManage($user, $target);
+        return $user->is($target);
+    }
+
+    public function changeRole(User $user, User $target): bool
+    {
+        return $this->canManage($user, $target);
     }
 
     public function delete(User $user, User $target): bool

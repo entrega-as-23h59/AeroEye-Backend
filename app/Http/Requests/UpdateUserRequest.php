@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -50,11 +49,6 @@ class UpdateUserRequest extends FormRequest
                 'sometimes',
                 'string',
                 'min:8',
-            ],
-            'role' => [
-                Rule::prohibitedIf($this->user()->is($user) || $user->hasRole(UserRole::Admin)),
-                'sometimes',
-                Rule::enum(UserRole::class)->only($this->user()->role->assignableRoles()),
             ],
             'photo_path' => [
                 Rule::prohibitedIf(! $this->user()->is($user)),

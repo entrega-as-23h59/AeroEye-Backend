@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ChangeUserRoleRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -45,6 +46,15 @@ class UserController extends Controller
         Gate::authorize('update', $user);
 
         $user->update($request->validated());
+
+        return new UserResource($user);
+    }
+
+    public function changeRole(ChangeUserRoleRequest $request, User $user): UserResource
+    {
+        Gate::authorize('changeRole', $user);
+
+        $user->update(['role' => $request->validated('role')]);
 
         return new UserResource($user);
     }

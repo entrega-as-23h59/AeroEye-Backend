@@ -30,12 +30,9 @@ class UpdateDroneRequest extends FormRequest
         $drone = $this->route('drone');
 
         return [
-            'factory_id' => ['sometimes', 'integer', 'exists:factories,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'serial_number' => ['sometimes', 'string', 'max:255', Rule::unique('drones', 'serial_number')->ignore($drone)],
             'battery_level' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
-            'is_active' => ['sometimes', 'boolean'],
-            'active_since' => ['sometimes', 'nullable', 'date'],
             'last_ping' => ['sometimes', 'nullable', 'date'],
         ];
     }
