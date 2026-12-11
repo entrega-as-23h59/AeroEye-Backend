@@ -31,6 +31,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('enterprises/{enterprise}/force', [EnterpriseController::class, 'forceDelete'])->withTrashed()->name('enterprises.force-delete');
     Route::patch('factories/{factory}/restore', [FactoryController::class, 'restore'])->withTrashed()->name('factories.restore');
     Route::delete('factories/{factory}/force', [FactoryController::class, 'forceDelete'])->withTrashed()->name('factories.force-delete');
+    Route::post('factories/{factory}/users', [FactoryController::class, 'addMember'])->name('factories.members.store');
+    Route::delete('factories/{factory}/users/{user}', [FactoryController::class, 'removeMember'])->name('factories.members.destroy');
     Route::patch('machines/{machine}/restore', [MachineController::class, 'restore'])->withTrashed()->name('machines.restore');
     Route::delete('machines/{machine}/force', [MachineController::class, 'forceDelete'])->withTrashed()->name('machines.force-delete');
     Route::patch('drones/{drone}/restore', [DroneController::class, 'restore'])->withTrashed()->name('drones.restore');

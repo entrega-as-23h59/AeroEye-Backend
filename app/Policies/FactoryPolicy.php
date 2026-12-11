@@ -46,6 +46,24 @@ class FactoryPolicy
     }
 
     /**
+     * Determine whether the user can add people to this factory.
+     * Admins manage the factories of their enterprise; managers the factories they belong to.
+     */
+    public function addMember(User $user, Factory $factory): bool
+    {
+        return $user->hasRole(UserRole::Admin, UserRole::Manager) && $this->view($user, $factory);
+    }
+
+    /**
+     * Determine whether the user can remove this person from this factory.
+     */
+    public function removeMember(User $user, Factory $factory, User $member): bool
+    {
+        return $this->addMember($user, $factory)
+            && in_array($member->role, $user->role->factoryMemberRoles(), true);
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Factory $factory): bool

@@ -30,7 +30,6 @@ class UpdateEnterpriseRequest extends FormRequest
         $enterprise = $this->route('enterprise');
 
         return [
-            'user_id' => ['sometimes', 'integer', 'exists:users,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'code' => ['sometimes', 'string', 'max:255', Rule::unique('enterprises', 'code')->ignore($enterprise)],
             'logo_path' => ['sometimes', 'nullable', 'string', 'max:255'],

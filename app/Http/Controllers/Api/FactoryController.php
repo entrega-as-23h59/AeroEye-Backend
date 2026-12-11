@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AddFactoryMemberRequest;
 use App\Http\Requests\StoreFactoryRequest;
 use App\Http\Requests\UpdateFactoryRequest;
 use App\Http\Resources\FactoryResource;
 use App\Models\Factory;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -47,6 +49,28 @@ class FactoryController extends Controller
         $factory->update($request->validated());
 
         return new FactoryResource($factory);
+    }
+
+    public function addMember(AddFactoryMemberRequest $request, Factory $factory): Response
+    {
+        Gate::authorize('addMember', $factory);
+
+        $factory->users()->attach($request->validated('user_id'));
+
+        return response()->noContent();
+    }
+
+    public function removeMember(Factory $factory, User $user): Response
+    {
+        Gate::authorize('removeMember', [$factory, $user]);
+
+        if (! $factory->users()->whereKey($user->id)->exists()) {
+            abort(404, 'This user is not a member of this factory.');
+        }
+
+        $factory->users()->detach($user->id);
+
+        return response()->noContent();
     }
 
     public function destroy(Factory $factory): Response

@@ -28,10 +28,8 @@ class UpdateFactoryRequest extends FormRequest
     public function rules(): array
     {
         $factory = $this->route('factory');
-        $enterpriseId = $this->input('enterprise_id', $factory?->enterprise_id);
 
         return [
-            'enterprise_id' => ['sometimes', 'integer', 'exists:enterprises,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'code' => [
                 'sometimes',
@@ -39,7 +37,7 @@ class UpdateFactoryRequest extends FormRequest
                 'max:255',
                 Rule::unique('factories', 'code')
                     ->ignore($factory)
-                    ->where('enterprise_id', $enterpriseId),
+                    ->where('enterprise_id', $factory?->enterprise_id),
             ],
             'location' => ['sometimes', 'string', 'max:255'],
         ];

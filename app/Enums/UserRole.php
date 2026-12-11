@@ -27,4 +27,18 @@ enum UserRole: string {
             fn (self $role): bool => $this->outranks($role),
         ));
     }
+
+    /**
+     * Roles this role may add to or remove from a factory.
+     *
+     * @return array<int, self>
+     */
+    public function factoryMemberRoles(): array
+    {
+        return match ($this) {
+            self::SuperAdmin, self::Admin => [self::Manager, self::Operator],
+            self::Manager => [self::Operator],
+            default => [],
+        };
+    }
 }
