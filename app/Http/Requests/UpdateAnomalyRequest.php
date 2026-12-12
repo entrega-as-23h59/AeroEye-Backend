@@ -31,15 +31,6 @@ class UpdateAnomalyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'technician_id' => [
-                Rule::prohibitedIf($this->user()->hasRole(UserRole::Technician)),
-                'sometimes',
-                'nullable',
-                'integer',
-                Rule::exists('users', 'id')
-                    ->where('role', UserRole::Technician->value)
-                    ->withoutTrashed(),
-            ],
             'type' => ['sometimes', Rule::enum(AnomalyType::class)],
             'status' => ['sometimes', Rule::enum(AnomalyStatus::class)],
             'media_path' => ['sometimes', 'nullable', 'string', 'max:255'],

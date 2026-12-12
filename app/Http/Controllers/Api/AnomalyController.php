@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\AnomalyStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AssignAnomalyRequest;
 use App\Http\Requests\StoreAnomalyRequest;
 use App\Http\Requests\UpdateAnomalyRequest;
 use App\Http\Resources\AnomalyResource;
@@ -47,6 +49,25 @@ class AnomalyController extends Controller
         $anomaly->update($request->validated());
 
         return new AnomalyResource($anomaly);
+    }
+
+    public function assign(AssignAnomalyRequest $request, Anomaly $anomaly): AnomalyResource
+    {
+        Gate::authorize('assign', $anomaly);
+
+        $technicianId = $request->validated('technician_id');
+
+        Anomaly::query()
+            ->where('history_id', $anomaly->history_id)
+            ->where('status', '!=', AnomalyStatus::Resolved->value)
+            ->update([
+                'technician_id' => $technicianId,
+                'status' => $technicianId
+                    ? AnomalyStatus::Assigned->value
+                    : AnomalyStatus::Detected->value,
+            ]);
+
+        return new AnomalyResource($anomaly->refresh());
     }
 
     public function destroy(Anomaly $anomaly): Response
