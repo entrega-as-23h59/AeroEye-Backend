@@ -48,8 +48,15 @@ class AnomalyPolicy
     /**
      * Determine whether the user can assign the model.
      */
-
     public function assign(User $user, Anomaly $anomaly): bool
+    {
+        return $this->view($user, $anomaly) && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Manager));
+    }
+
+    /**
+     * Determine whether the user can unassign the model.
+     */
+    public function unassign(User $user, Anomaly $anomaly): bool
     {
         return $this->view($user, $anomaly) && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Manager));
     }

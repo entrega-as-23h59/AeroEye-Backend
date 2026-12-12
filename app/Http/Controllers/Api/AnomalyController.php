@@ -70,6 +70,21 @@ class AnomalyController extends Controller
         return new AnomalyResource($anomaly->refresh());
     }
 
+    public function unassign(Anomaly $anomaly): AnomalyResource
+    {
+        Gate::authorize('unassign', $anomaly);
+
+        Anomaly::query()
+            ->where('history_id', $anomaly->history_id)
+            ->where('status', AnomalyStatus::Assigned->value)
+            ->update([
+                'technician_id' => null,
+                'status' => AnomalyStatus::Detected->value,
+            ]);
+
+        return new AnomalyResource($anomaly->refresh());
+    }
+
     public function destroy(Anomaly $anomaly): Response
     {
         Gate::authorize('delete', $anomaly);
