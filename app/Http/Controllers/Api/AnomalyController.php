@@ -57,6 +57,8 @@ class AnomalyController extends Controller
 
         $technicianId = $request->validated('technician_id');
 
+        abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
+
         Anomaly::query()
             ->where('history_id', $anomaly->history_id)
             ->where('status', '!=', AnomalyStatus::Resolved->value)
@@ -74,12 +76,49 @@ class AnomalyController extends Controller
     {
         Gate::authorize('unassign', $anomaly);
 
+        abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
+
+        Anomaly::query()
+            ->where('history_id', $anomaly->history_id)
+            ->whereIn('status', [AnomalyStatus::Assigned->value, AnomalyStatus::InProgress->value])
+            ->update([
+                'technician_id' => null,
+                'status' => AnomalyStatus::Detected->value,
+            ]);
+
+        return new AnomalyResource($anomaly->refresh());
+    }
+
+    public function start(Anomaly $anomaly): AnomalyResource
+    {
+        Gate::authorize('start', $anomaly);
+
+        abort_if($anomaly->status === AnomalyStatus::Detected, 409, 'Anomaly is not assigned');
+        abort_if($anomaly->status === AnomalyStatus::InProgress, 409, 'Anomaly is already in progress');
+        abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
+
         Anomaly::query()
             ->where('history_id', $anomaly->history_id)
             ->where('status', AnomalyStatus::Assigned->value)
             ->update([
-                'technician_id' => null,
-                'status' => AnomalyStatus::Detected->value,
+                'status' => AnomalyStatus::InProgress->value,
+            ]);
+
+        return new AnomalyResource($anomaly->refresh());
+    }
+
+    public function resolve(Anomaly $anomaly): AnomalyResource
+    {
+        Gate::authorize('resolve', $anomaly);
+
+        abort_if($anomaly->status !== AnomalyStatus::InProgress, 409, 'Anomaly is not in progress');
+
+        Anomaly::query()
+            ->where('history_id', $anomaly->history_id)
+            ->where('status', AnomalyStatus::InProgress->value)
+            ->update([
+                'status' => AnomalyStatus::Resolved->value,
+                'solved_at' => now(),
             ]);
 
         return new AnomalyResource($anomaly->refresh());

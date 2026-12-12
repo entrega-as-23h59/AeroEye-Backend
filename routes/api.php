@@ -42,6 +42,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('anomalies/{anomaly}/restore', [AnomalyController::class, 'restore'])->withTrashed()->name('anomalies.restore');
     Route::patch('anomalies/{anomaly}/assign', [AnomalyController::class, 'assign'])->name('anomalies.assign');
     Route::patch('anomalies/{anomaly}/unassign', [AnomalyController::class, 'unassign'])->name('anomalies.unassign');
+    Route::patch('anomalies/{anomaly}/start', [AnomalyController::class, 'start'])->name('anomalies.start');
+    Route::patch('anomalies/{anomaly}/resolve', [AnomalyController::class, 'resolve'])->name('anomalies.resolve');
     Route::delete('anomalies/{anomaly}/force', [AnomalyController::class, 'forceDelete'])->withTrashed()->name('anomalies.force-delete');
     Route::patch('drones/{drone}/activate', [DroneController::class, 'activate'])->name('drones.activate');
     Route::patch('drones/{drone}/deactivate', [DroneController::class, 'deactivate'])->name('drones.deactivate');

@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\AnomalyStatus;
 use App\Enums\AnomalyType;
-use App\Enums\UserRole;
 use App\Models\Anomaly;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,18 +30,8 @@ class UpdateAnomalyRequest extends FormRequest
     {
         return [
             'type' => ['sometimes', Rule::enum(AnomalyType::class)],
-            'status' => ['sometimes', Rule::enum(AnomalyStatus::class)],
             'media_path' => ['sometimes', 'nullable', 'string', 'max:255'],
             'annotations' => ['sometimes', 'nullable', 'array'],
-            'solved_at' => [
-                'sometimes',
-                'nullable',
-                'date',
-                'before_or_equal:now',
-            ],
         ];
     }
-
-
-
 }
