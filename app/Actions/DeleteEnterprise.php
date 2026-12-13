@@ -50,6 +50,8 @@ class DeleteEnterprise
 
             User::query()->whereKey($enterprise->user_id)->update($deletedAt);
             Enterprise::query()->whereKey($enterprise->id)->update($deletedAt);
+
+            $enterprise->refresh();
         });
     }
 }

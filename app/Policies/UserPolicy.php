@@ -48,6 +48,11 @@ class UserPolicy
         return $this->canManage($user, $target, withTrashed: true);
     }
 
+    public function resendInvite(User $user, User $target): bool
+    {
+        return $this->canManage($user, $target);
+    }
+
     public function forceDelete(User $user, User $target): bool
     {
         return false;

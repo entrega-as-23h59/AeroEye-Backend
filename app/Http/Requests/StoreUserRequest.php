@@ -28,7 +28,6 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
             'role' => ['required', Rule::enum(UserRole::class)->only($this->user()->role->assignableRoles())],
             'photo_path' => ['nullable', 'string', 'max:255'],
         ];

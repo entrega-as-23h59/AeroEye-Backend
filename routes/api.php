@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/set-password', [AuthController::class, 'setPassword'])->middleware('throttle:6,1')->name('set-password');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
@@ -48,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('drones/{drone}/activate', [DroneController::class, 'activate'])->name('drones.activate');
     Route::patch('drones/{drone}/deactivate', [DroneController::class, 'deactivate'])->name('drones.deactivate');
     Route::patch('users/{user}/role', [UserController::class, 'changeRole'])->name('users.change-role');
+    Route::post('users/{user}/resend-invite', [UserController::class, 'resendInvite'])->name('users.resend-invite');
     Route::patch('users/{user}/restore', [UserController::class, 'restore'])->withTrashed()->name('users.restore');
     Route::delete('users/{user}/force', [UserController::class, 'forceDelete'])->withTrashed()->name('users.force-delete');
 });

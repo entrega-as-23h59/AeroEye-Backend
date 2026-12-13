@@ -8,11 +8,13 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Notifications\SetPasswordNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 
 class UserController extends Controller
 {
@@ -30,6 +32,10 @@ class UserController extends Controller
         Gate::authorize('create', User::class);
 
         $user = User::create($request->validated());
+
+        $user->notify(new SetPasswordNotification(
+            Password::broker('invites')->createToken($user)
+        ));
 
         return (new UserResource($user))->response()->setStatusCode(201);
     }
@@ -57,6 +63,21 @@ class UserController extends Controller
         $user->update(['role' => $request->validated('role')]);
 
         return new UserResource($user);
+    }
+
+    public function resendInvite(User $user): Response
+    {
+        Gate::authorize('resendInvite', $user);
+
+        abort_if($user->hasVerifiedEmail(), 409, 'This user has already set a password.');
+
+        $user->touch();
+
+        $user->notify(new SetPasswordNotification(
+            Password::broker('invites')->createToken($user)
+        ));
+
+        return response()->noContent();
     }
 
     public function destroy(User $user): Response
