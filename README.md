@@ -7,6 +7,23 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Start the project
+
+```bash
+composer install
+cp .env.example .env        # fill DB_*, MAIL_* (Mailtrap) and FRONTEND_URL
+php artisan key:generate
+php artisan migrate --seed
+```
+
+After that, each one in their terminal:
+
+```bash
+php artisan serve           # API
+php artisan queue:work      # send the emails
+php artisan schedule:work   # scheduled tasks (prune)
+```
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
