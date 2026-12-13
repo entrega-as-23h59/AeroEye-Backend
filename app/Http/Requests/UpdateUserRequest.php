@@ -31,13 +31,11 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'name' => [
-                Rule::prohibitedIf(! $this->user()->is($user)),
                 'sometimes',
                 'string',
                 'max:255'
             ],
             'email' => [
-                Rule::prohibitedIf(! $this->user()->is($user)),
                 'sometimes',
                 'string',
                 'email',
@@ -51,7 +49,6 @@ class UpdateUserRequest extends FormRequest
                 'min:8',
             ],
             'photo_path' => [
-                Rule::prohibitedIf(! $this->user()->is($user)),
                 'sometimes',
                 'nullable',
                 'string',

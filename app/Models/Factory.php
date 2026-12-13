@@ -19,7 +19,8 @@ class Factory extends Model
 {
     /** @use HasFactory<FactoryFactory> */
     use HasFactory, SoftDeletes;
-    //protected $table = 'factories';
+
+    // protected $table = 'factories';
     protected $fillable = ['enterprise_id', 'name', 'code', 'location'];
 
     public function enterprise(): BelongsTo
@@ -45,7 +46,6 @@ class Factory extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return match (true) {
-            $user->hasRole(UserRole::SuperAdmin) => $query,
 
             $user->hasRole(UserRole::Admin) => $query->whereHas(
                 'enterprise',
@@ -60,5 +60,4 @@ class Factory extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
-
 }

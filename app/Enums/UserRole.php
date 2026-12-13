@@ -1,6 +1,9 @@
 <?php
+
 namespace App\Enums;
-enum UserRole: string {
+
+enum UserRole: string
+{
     case SuperAdmin = 'super_admin';
     case Admin = 'admin';
     case Manager = 'manager';
@@ -16,12 +19,18 @@ enum UserRole: string {
             self::Operator, self::Technician => 0,
         };
     }
+
     public function outranks(self $other): bool
     {
         return $this->rank() > $other->rank();
     }
+
     public function assignableRoles(): array
     {
+        if ($this === self::SuperAdmin) {
+            return [self::Admin];
+        }
+
         return array_values(array_filter(
             self::cases(),
             fn (self $role): bool => $this->outranks($role),
@@ -36,7 +45,8 @@ enum UserRole: string {
     public function factoryMemberRoles(): array
     {
         return match ($this) {
-            self::SuperAdmin, self::Admin => [self::Manager, self::Operator],
+            self::SuperAdmin => [self::Admin],
+            self::Admin => [self::Manager, self::Operator],
             self::Manager => [self::Operator],
             default => [],
         };

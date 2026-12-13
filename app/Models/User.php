@@ -65,7 +65,9 @@ class User extends Authenticatable
     public function scopeVisibleTo(Builder $query, User $viewer): Builder
     {
         return match (true) {
-            $viewer->hasRole(UserRole::SuperAdmin) => $query,
+            $viewer->hasRole(UserRole::SuperAdmin) => $query
+                ->where(fn ($q) => $q->where('users.id', $viewer->id)
+                    ->orWhere('role', UserRole::Admin)),
 
             $viewer->hasRole(UserRole::Admin) => $query->where(function ($q) use ($viewer) {
                 $q->where('users.id', $viewer->id)

@@ -19,8 +19,10 @@ class Machine extends Model
 {
     /** @use HasFactory<MachineFactory> */
     use HasFactory, SoftDeletes;
-    //protected $table = 'machines';
+
+    // protected $table = 'machines';
     protected $fillable = ['factory_id', 'name', 'code', 'location', 'max_temperature', 'max_noise'];
+
     protected function casts(): array
     {
         return [
@@ -32,6 +34,7 @@ class Machine extends Model
     {
         return $this->belongsTo(Factory::class, 'factory_id');
     }
+
     public function history(): HasMany
     {
         return $this->hasMany(History::class);
@@ -45,7 +48,6 @@ class Machine extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return match (true) {
-            $user->hasRole(UserRole::SuperAdmin) => $query,
 
             $user->hasRole(UserRole::Admin) => $query->whereHas(
                 'belongsToFactory.enterprise',

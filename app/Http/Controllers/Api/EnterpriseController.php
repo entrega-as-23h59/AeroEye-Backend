@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\DeleteEnterprise;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEnterpriseRequest;
 use App\Http\Requests\UpdateEnterpriseRequest;
@@ -49,11 +50,11 @@ class EnterpriseController extends Controller
         return new EnterpriseResource($enterprise);
     }
 
-    public function destroy(Enterprise $enterprise): Response
+    public function destroy(Enterprise $enterprise, DeleteEnterprise $deleteEnterprise): Response
     {
         Gate::authorize('delete', $enterprise);
 
-        $enterprise->delete();
+        $deleteEnterprise->handle($enterprise);
 
         return response()->noContent();
     }

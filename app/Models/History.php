@@ -46,7 +46,6 @@ class History extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return match (true) {
-            $user->hasRole(UserRole::SuperAdmin) => $query,
 
             $user->hasRole(UserRole::Admin) => $query->whereHas(
                 'drone.belongsToFactory.enterprise',

@@ -7,11 +7,6 @@ use App\Models\User;
 
 class UserPolicy
 {
-    public function before(User $user, string $ability): ?bool
-    {
-        return $user->hasRole(UserRole::SuperAdmin) ? true : null;
-    }
-
     public function viewAny(User $user): bool
     {
         return true;
@@ -24,12 +19,18 @@ class UserPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasRole(UserRole::Admin, UserRole::Manager);
+        return $user->hasRole(UserRole::Admin, UserRole::Manager, UserRole::SuperAdmin);
     }
 
     public function update(User $user, User $target): bool
     {
-        return $user->is($target);
+        if ($user->is($target)) {
+            return true;
+        }
+        if (! in_array($target->role, $user->role->factoryMemberRoles(), true)) {
+            return false;
+        }
+        return User::visibleTo($user)->whereKey($target->id)->exists();
     }
 
     public function changeRole(User $user, User $target): bool

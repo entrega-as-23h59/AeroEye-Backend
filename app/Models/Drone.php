@@ -18,8 +18,9 @@ class Drone extends Model
 {
     /** @use HasFactory<DroneFactory> */
     use HasFactory, SoftDeletes;
-    //protected $table = 'drones';
-    protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since','last_ping'];
+
+    // protected $table = 'drones';
+    protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since', 'last_ping'];
 
     protected function casts(): array
     {
@@ -35,6 +36,7 @@ class Drone extends Model
     {
         return $this->belongsTo(Factory::class, 'factory_id');
     }
+
     public function history(): HasMany
     {
         return $this->hasMany(History::class);
@@ -43,7 +45,6 @@ class Drone extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return match (true) {
-            $user->hasRole(UserRole::SuperAdmin) => $query,
 
             $user->hasRole(UserRole::Admin) => $query->whereHas(
                 'belongsToFactory.enterprise',
