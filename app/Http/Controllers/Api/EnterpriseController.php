@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\DeleteEnterprise;
+use App\Actions\RestoreEnterprise;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEnterpriseRequest;
 use App\Http\Requests\UpdateEnterpriseRequest;
@@ -59,11 +60,11 @@ class EnterpriseController extends Controller
         return response()->noContent();
     }
 
-    public function restore(Enterprise $enterprise): EnterpriseResource
+    public function restore(Enterprise $enterprise, RestoreEnterprise $restoreEnterprise): EnterpriseResource
     {
         Gate::authorize('restore', $enterprise);
 
-        $enterprise->restore();
+        $restoreEnterprise->handle($enterprise);
 
         return new EnterpriseResource($enterprise);
     }
