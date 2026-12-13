@@ -57,6 +57,8 @@ class AnomalyController extends Controller
 
         $technicianId = $request->validated('technician_id');
 
+        abort_if($anomaly->status === AnomalyStatus::Detected,409, 'Anomaly is not verified');
+        abort_if($anomaly->status === AnomalyStatus::InProgress,409, 'Anomaly is already in progress');
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
@@ -76,6 +78,8 @@ class AnomalyController extends Controller
     {
         Gate::authorize('unassign', $anomaly);
 
+        abort_if($anomaly->status === AnomalyStatus::Detected, 409, 'Anomaly is not verified');
+        abort_if($anomaly->status === AnomalyStatus::Verified, 409, 'Anomaly is not assigned');
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
@@ -83,17 +87,37 @@ class AnomalyController extends Controller
             ->whereIn('status', [AnomalyStatus::Assigned->value, AnomalyStatus::InProgress->value])
             ->update([
                 'technician_id' => null,
-                'status' => AnomalyStatus::Detected->value,
+                'status' => AnomalyStatus::Verified->value,
             ]);
 
         return new AnomalyResource($anomaly->refresh());
+    }
+
+    public function verify (Anomaly $anomaly): AnomalyResource {
+        Gate::authorize('verify', $anomaly);
+
+        abort_if($anomaly->status === AnomalyStatus::Verified, 409, 'Anomaly is already verified');
+        abort_if($anomaly->status === AnomalyStatus::Assigned, 409, 'Anomaly is already assigned');
+        abort_if($anomaly->status === AnomalyStatus::InProgress, 409, 'Anomaly is already in progress');
+        abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
+
+        Anomaly::query()
+            ->where('history_id', $anomaly->history_id)
+            ->where('status', AnomalyStatus::Detected->value)
+            ->update([
+                'status' => AnomalyStatus::Verified->value,
+            ]);
+
+        return new AnomalyResource($anomaly->refresh());
+
     }
 
     public function start(Anomaly $anomaly): AnomalyResource
     {
         Gate::authorize('start', $anomaly);
 
-        abort_if($anomaly->status === AnomalyStatus::Detected, 409, 'Anomaly is not assigned');
+        abort_if($anomaly->status === AnomalyStatus::Detected, 409, 'Anomaly is not verified');
+        abort_if($anomaly->status === AnomalyStatus::Verified, 409, 'Anomaly is not assigned');
         abort_if($anomaly->status === AnomalyStatus::InProgress, 409, 'Anomaly is already in progress');
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 

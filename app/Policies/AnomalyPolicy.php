@@ -56,6 +56,11 @@ class AnomalyPolicy
         return $this->view($user, $anomaly) && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Manager));
     }
 
+    public function verify(User $user, Anomaly $anomaly): bool
+    {
+        return $this->view($user, $anomaly) && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Manager) || $user->hasRole(UserRole::Operator));
+    }
+
     public function start(User $user, Anomaly $anomaly): bool
     {
         return $this->view($user, $anomaly) && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Manager) || $user->hasRole(UserRole::Technician));
