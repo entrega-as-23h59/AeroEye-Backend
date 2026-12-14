@@ -17,10 +17,11 @@ return new class extends Migration
             $table->foreignId('drone_id')->constrained()->cascadeOnDelete();
             $table->decimal('registered_temperature', 5, 2);
             $table->decimal('registered_noise', 5, 2);
+            $table->timestamp('recorded_at');
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['machine_id', 'created_at']);
+            $table->index(['machine_id', 'recorded_at']);
         });
     }
 

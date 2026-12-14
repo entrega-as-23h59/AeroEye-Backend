@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CreateDrone;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDroneRequest;
 use App\Http\Requests\UpdateDroneRequest;
@@ -24,13 +25,29 @@ class DroneController extends Controller
         );
     }
 
-    public function store(StoreDroneRequest $request): JsonResponse
+    public function store(StoreDroneRequest $request, CreateDrone $createDrone): JsonResponse
     {
         Gate::authorize('create', Drone::class);
 
-        $drone = Drone::create($request->validated());
+        ['drone' => $drone, 'token' => $token] = $createDrone->handle($request->validated());
 
-        return (new DroneResource($drone))->response()->setStatusCode(201);
+        return (new DroneResource($drone))
+            ->additional(['token' => $token])
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function issueToken(Drone $drone): JsonResponse
+    {
+        Gate::authorize('issueToken', $drone);
+
+        $drone->tokens()->delete();
+        $token = $drone->createToken('drone', ['telemetry:write']);
+
+        return response()->json([
+            'token' => $token
+        ],201);
+
     }
 
     public function show(Drone $drone): DroneResource

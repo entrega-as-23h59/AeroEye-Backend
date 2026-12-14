@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAuthenticatableIsDrone;
+use App\Http\Middleware\EnsureAuthenticatableIsUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'user' => EnsureAuthenticatableIsUser::class,
+            'drone' => EnsureAuthenticatableIsDrone::class,
+        ]);
+
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? null : '/login'
         );

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @method static Builder<Drone> visibleTo(User $user)
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Drone extends Model
 {
     /** @use HasFactory<DroneFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasApiTokens;
 
     // protected $table = 'drones';
     protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since', 'last_ping'];

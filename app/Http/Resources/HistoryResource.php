@@ -20,6 +20,7 @@ class HistoryResource extends JsonResource
             'drone_id' => $this->drone_id,
             'registered_temperature' => $this->registered_temperature,
             'registered_noise' => $this->registered_noise,
+            'recorded_at' => $this->recorded_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

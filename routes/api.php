@@ -17,7 +17,7 @@ Route::post('/set-password', [AuthController::class, 'setPassword'])
     ->middleware('throttle:6,1')
     ->name('set-password');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -26,10 +26,11 @@ Route::middleware('auth:sanctum')->group(function () {
         'factories' => FactoryController::class,
         'machines' => MachineController::class,
         'drones' => DroneController::class,
-        'history' => HistoryController::class,
-        'anomalies' => AnomalyController::class,
         'users' => UserController::class,
     ]);
+
+    Route::apiResource('history', HistoryController::class)->except('store');
+    Route::apiResource('anomalies', AnomalyController::class)->except('store');
 
     Route::patch('enterprises/{enterprise}/restore', [EnterpriseController::class, 'restore'])
         ->withTrashed()
@@ -101,4 +102,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('users/{user}/force', [UserController::class, 'forceDelete'])
         ->withTrashed()
         ->name('users.force-delete');
+});
+
+Route::middleware(['auth:sanctum', 'drone'])->group(function () {
+
 });

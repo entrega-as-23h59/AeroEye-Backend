@@ -21,13 +21,14 @@ class History extends Model
 
     protected $table = 'history';
 
-    protected $fillable = ['drone_id', 'machine_id', 'registered_temperature', 'registered_noise'];
+    protected $fillable = ['drone_id', 'machine_id', 'registered_temperature', 'registered_noise', 'recorded_at'];
 
     protected function casts(): array
     {
         return [
             'registered_temperature' => 'float',
             'registered_noise' => 'float',
+            'recorded_at' => 'datetime',
         ];
     }
     public function drone() :BelongsTo

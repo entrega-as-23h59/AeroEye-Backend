@@ -33,6 +33,11 @@ class DronePolicy
         return $user->hasRole(UserRole::Admin, UserRole::Manager);
     }
 
+    public function issueToken(User $user, Drone $drone): bool
+    {
+        return $this->update($user, $drone);
+    }
+
     /**
      * Determine whether the user can update the model.
      */
