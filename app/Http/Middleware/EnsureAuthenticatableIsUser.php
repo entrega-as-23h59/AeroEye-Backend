@@ -10,8 +10,6 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureAuthenticatableIsUser
 {
     /**
-     * Reject requests authenticated with a token that does not belong to a user (e.g. a drone token).
-     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response

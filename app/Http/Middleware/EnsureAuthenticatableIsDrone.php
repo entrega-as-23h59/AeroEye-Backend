@@ -10,8 +10,6 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureAuthenticatableIsDrone
 {
     /**
-     * Only allow active drones whose token carries the telemetry ability.
-     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response

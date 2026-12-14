@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Enums\AnomalyStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AssignAnomalyRequest;
-use App\Http\Requests\StoreAnomalyRequest;
 use App\Http\Requests\UpdateAnomalyRequest;
 use App\Http\Resources\AnomalyResource;
 use App\Models\Anomaly;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -24,15 +22,6 @@ class AnomalyController extends Controller
         return AnomalyResource::collection(
             Anomaly::visibleTo($request->user())->latest()->paginate(15)
         );
-    }
-
-    public function store(StoreAnomalyRequest $request): JsonResponse
-    {
-        Gate::authorize('create', Anomaly::class);
-
-        $anomaly = Anomaly::create($request->validated());
-
-        return (new AnomalyResource($anomaly))->response()->setStatusCode(201);
     }
 
     public function show(Anomaly $anomaly): AnomalyResource

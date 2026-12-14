@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CreateHistory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreHistoryRequest;
 use App\Http\Requests\UpdateHistoryRequest;
@@ -24,13 +25,11 @@ class HistoryController extends Controller
         );
     }
 
-    public function store(StoreHistoryRequest $request): JsonResponse
+    public function store(StoreHistoryRequest $request, CreateHistory $recordDroneReading): JsonResponse
     {
-        Gate::authorize('create', History::class);
+        $history = $recordDroneReading->handle($request->drone(), $request->validated());
 
-        $history = History::create($request->validated());
-
-        return (new HistoryResource($history))->response()->setStatusCode(201);
+        return (new HistoryResource($history->load('anomalies')))->response()->setStatusCode(201);
     }
 
     public function show(History $history): HistoryResource

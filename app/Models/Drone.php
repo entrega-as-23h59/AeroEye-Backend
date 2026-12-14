@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\DroneFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,10 +17,10 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * @method static Builder<Drone> visibleTo(User $user)
  */
-class Drone extends Model
+class Drone extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<DroneFactory> */
-    use HasFactory, SoftDeletes, HasApiTokens;
+    use Authenticatable, HasApiTokens, HasFactory, SoftDeletes;
 
     // protected $table = 'drones';
     protected $fillable = ['factory_id', 'name', 'serial_number', 'battery_level', 'is_active', 'active_since', 'last_ping'];

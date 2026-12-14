@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
-use App\Models\History;
+use App\Enums\AnomalyType;
+use App\Models\Drone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreHistoryRequest extends FormRequest
 {
@@ -13,7 +15,12 @@ class StoreHistoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->can('create', History::class) ?? false;
+        return $this->user() instanceof Drone;
+    }
+
+    public function drone(): Drone
+    {
+        return $this->user();
     }
 
     /**
@@ -24,10 +31,24 @@ class StoreHistoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'machine_id' => ['required', 'integer', 'exists:machines,id'],
-            'drone_id' => ['required', 'integer', 'exists:drones,id'],
-            'registered_temperature' => ['required', 'numeric', 'between:0,999.99'],
+            'machine_id' => [
+                'required',
+                'integer',
+                Rule::exists('machines', 'id')
+                    ->where('factory_id', $this->drone()->factory_id)
+                    ->whereNull('deleted_at'),
+            ],
+            'registered_temperature' => ['required', 'numeric', 'between:-999.99,999.99'],
             'registered_noise' => ['required', 'numeric', 'between:0,999.99'],
+            'recorded_at' => ['required', 'date', 'before_or_equal:+1 minute'],
+            'battery_level' => ['nullable', 'integer', 'between:0,100'],
+            'detections' => ['nullable', 'array'],
+            'detections.*.type' => [
+                'required',
+                'distinct',
+                Rule::enum(AnomalyType::class)->only([AnomalyType::Smoke, AnomalyType::Oil]),
+            ],
+            'detections.*.image' => ['required', 'image', 'max:5120'],
         ];
     }
 }

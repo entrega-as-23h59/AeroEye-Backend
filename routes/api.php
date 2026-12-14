@@ -105,5 +105,7 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'drone'])->group(function () {
-
+    Route::post('history', [HistoryController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('history.store');
 });

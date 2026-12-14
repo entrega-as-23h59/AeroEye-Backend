@@ -21,6 +21,7 @@ class HistoryResource extends JsonResource
             'registered_temperature' => $this->registered_temperature,
             'registered_noise' => $this->registered_noise,
             'recorded_at' => $this->recorded_at,
+            'anomalies' => AnomalyResource::collection($this->whenLoaded('anomalies')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
