@@ -23,6 +23,8 @@ class AnomalyResource extends JsonResource
             'media_path' => $this->media_path,
             'annotations' => $this->annotations,
             'solved_at' => $this->solved_at,
+            'factory_name' => $this->history?->machine?->belongsToFactory?->name,
+            'enterprise_name' => $this->history?->machine?->belongsToFactory?->enterprise?->name,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
