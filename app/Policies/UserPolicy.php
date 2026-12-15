@@ -74,7 +74,7 @@ class UserPolicy
 
     public function resetPassword(User $user, User $target): bool
     {
-        if ($this->canManage($user, $target)) {
+        if ($user->is($target) || $this->canManage($user, $target)) {
             return true;
         }
         return $target->hasRole(UserRole::Technician)
