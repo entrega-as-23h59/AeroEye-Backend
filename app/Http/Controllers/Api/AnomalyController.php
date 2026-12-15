@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\AssignTechnician;
 use App\Enums\AnomalyStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AssignAnomalyRequest;
@@ -40,27 +41,20 @@ class AnomalyController extends Controller
         return new AnomalyResource($anomaly);
     }
 
-    public function assign(AssignAnomalyRequest $request, Anomaly $anomaly): AnomalyResource
+    public function assign(AssignAnomalyRequest $request, Anomaly $anomaly, AssignTechnician $assignTechnician): AnomalyResource
     {
         Gate::authorize('assign', $anomaly);
-
-        $technicianId = $request->validated('technician_id');
 
         abort_if($anomaly->status === AnomalyStatus::Detected,409, 'Anomaly is not verified');
         abort_if($anomaly->status === AnomalyStatus::InProgress,409, 'Anomaly is already in progress');
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
-        Anomaly::query()
-            ->where('id', $anomaly->id)
-            ->where('status', '!=', AnomalyStatus::Resolved->value)
-            ->update([
-                'technician_id' => $technicianId,
-                'status' => $technicianId
-                    ? AnomalyStatus::Assigned->value
-                    : AnomalyStatus::Detected->value,
-            ]);
-
-        return new AnomalyResource($anomaly->refresh());
+        return new AnomalyResource($assignTechnician->handle(
+            $anomaly,
+            $request->user(),
+            $request->validated('name'),
+            $request->validated('email'),
+        ));
     }
 
     public function unassign(Anomaly $anomaly): AnomalyResource

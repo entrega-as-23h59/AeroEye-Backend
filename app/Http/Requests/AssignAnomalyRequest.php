@@ -16,14 +16,8 @@ class AssignAnomalyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'technician_id' => [
-                Rule::prohibitedIf($this->user()->hasRole(UserRole::Technician)),
-                'required',
-                'integer',
-                Rule::exists('users', 'id')
-                    ->where('role', UserRole::Technician->value)
-                    ->withoutTrashed(),
-            ],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email'],
         ];
     }
 }
