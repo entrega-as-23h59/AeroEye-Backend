@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\MachineFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,6 +44,16 @@ class Machine extends Model
     public function anomalies(): HasManyThrough
     {
         return $this->hasManyThrough(Anomaly::class, History::class);
+    }
+
+    protected function qrCodeValue(): Attribute
+    {
+        return Attribute::get(fn (): string => sprintf(
+            'machine_%d_%d_%d',
+            $this->belongsToFactory->enterprise_id,
+            $this->factory_id,
+            $this->id,
+        ));
     }
 
     public function scopeVisibleTo(Builder $query, User $user): Builder

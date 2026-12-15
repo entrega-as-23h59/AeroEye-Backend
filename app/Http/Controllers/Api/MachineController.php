@@ -39,6 +39,7 @@ class MachineController extends Controller
         }
 
         $machine = $factory->machines()->create($request->safe()->except('factory_id'));
+        $machine->setRelation('belongsToFactory', $factory);
 
         return (new MachineResource($machine))->response()->setStatusCode(201);
     }

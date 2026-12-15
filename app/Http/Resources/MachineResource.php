@@ -2,6 +2,10 @@
 
 namespace App\Http\Resources;
 
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,8 +26,16 @@ class MachineResource extends JsonResource
             'location' => $this->location,
             'max_temperature' => $this->max_temperature,
             'max_noise' => $this->max_noise,
+            'qr_code' => $this->when($this->wasRecentlyCreated, fn (): string => $this->qrCodeSvg()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
+    }
+
+    private function qrCodeSvg(): string
+    {
+        $writer = new Writer(new ImageRenderer(new RendererStyle(300), new SvgImageBackEnd()));
+
+        return 'data:image/svg+xml;base64,'.base64_encode($writer->writeString($this->qr_code_value));
     }
 }
