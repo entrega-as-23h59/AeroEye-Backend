@@ -17,6 +17,10 @@ Route::post('/set-password', [AuthController::class, 'setPassword'])
     ->middleware('throttle:6,1')
     ->name('set-password');
 
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->middleware('throttle:6,1')
+    ->name('reset-password');
+
 Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -96,6 +100,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->name('users.change-role');
     Route::post('users/{user}/resend-invite', [UserController::class, 'resendInvite'])
         ->name('users.resend-invite');
+    Route::post('users/{user}/send-password-reset', [UserController::class, 'sendPasswordReset'])
+        ->name('users.send-password-reset');
     Route::patch('users/{user}/restore', [UserController::class, 'restore'])
         ->withTrashed()
         ->name('users.restore');

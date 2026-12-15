@@ -57,4 +57,20 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Password set successfully']);
     }
+    public function resetPassword(SetPasswordRequest $request): JsonResponse
+    {
+        $status = Password::broker('users')->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill(['password' => $password])->save();
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages(['email' => [trans($status)]]);
+        }
+
+        return response()->json(['message' => 'Password reset successfully']);
+    }
 }

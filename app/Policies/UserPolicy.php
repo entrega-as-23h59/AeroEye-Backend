@@ -2,7 +2,9 @@
 
 namespace App\Policies;
 
+use App\Enums\AnomalyStatus;
 use App\Enums\UserRole;
+use App\Models\Factory;
 use App\Models\User;
 
 class UserPolicy
@@ -68,5 +70,21 @@ class UserPolicy
             ->when($withTrashed, fn ($query) => $query->withTrashed())
             ->whereKey($target->id)
             ->exists();
+    }
+
+    public function resetPassword(User $user, User $target): bool
+    {
+        if ($this->canManage($user, $target)) {
+            return true;
+        }
+        return $target->hasRole(UserRole::Technician)
+            && $user->hasRole(UserRole::Admin, UserRole::Manager)
+            && $target->assignedAnomalies()
+                ->whereIn('status', [AnomalyStatus::Assigned, AnomalyStatus::InProgress])
+                ->whereHas('history.machine', fn ($query) => $query->whereIn(
+                    'factory_id',
+                    Factory::visibleTo($user)->select('factories.id')
+                ))
+                ->exists();
     }
 }

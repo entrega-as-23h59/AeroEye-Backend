@@ -64,6 +64,19 @@ class UserController extends Controller
 
         return new UserResource($user);
     }
+    public function sendPasswordReset(User $user)
+    {
+        Gate::authorize('resetPassword', $user);
+
+        abort_unless($user->hasVerifiedEmail(), 409, 'This user has not set a password yet. Resend the envite');
+
+        $status = Password::broker('users')->sendResetLink(['email' => $user->email]);
+
+        abort_if($status === Password::RESET_THROTTLED, 429, trans($status));
+
+        return response()->noContent();
+
+    }
 
     public function resendInvite(User $user): Response
     {
