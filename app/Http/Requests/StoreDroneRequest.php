@@ -24,7 +24,7 @@ class StoreDroneRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'factory_id' => ['required', 'integer', 'exists:factories,id'],
+            'factory_id' => ['required', 'integer'],
             'name' => ['required', 'string', 'max:255'],
             'serial_number' => ['required', 'string', 'max:255', 'unique:drones,serial_number'],
             'battery_level' => ['nullable', 'integer', 'between:0,100'],

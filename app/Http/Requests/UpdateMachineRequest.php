@@ -30,6 +30,7 @@ class UpdateMachineRequest extends FormRequest
         $machine = $this->route('machine');
 
         return [
+            'factory_id' => ['prohibited'],
             'name' => ['sometimes', 'string', 'max:255'],
             'code' => [
                 'sometimes',

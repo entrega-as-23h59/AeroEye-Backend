@@ -25,13 +25,12 @@ class StoreFactoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'enterprise_id' => ['required', 'integer', 'exists:enterprises,id'],
             'name' => ['required', 'string', 'max:255'],
             'code' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('factories', 'code')->where('enterprise_id', $this->input('enterprise_id')),
+                Rule::unique('factories', 'code')->where('enterprise_id', $this->user()?->enterprise?->id),
             ],
             'location' => ['nullable', 'string', 'max:255'],
         ];

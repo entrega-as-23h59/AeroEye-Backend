@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMachineRequest;
 use App\Http\Requests\UpdateMachineRequest;
 use App\Http\Resources\MachineResource;
+use App\Models\Factory;
 use App\Models\Machine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class MachineController extends Controller
 {
@@ -28,7 +30,15 @@ class MachineController extends Controller
     {
         Gate::authorize('create', Machine::class);
 
-        $machine = Machine::create($request->validated());
+        $factory = Factory::visibleTo($request->user())->findOrFail($request->validated('factory_id'));
+
+        if ($factory->machines()->withTrashed()->where('code', $request->validated('code'))->exists()) {
+            throw ValidationException::withMessages([
+                'code' => 'The code has already been taken.',
+            ]);
+        }
+
+        $machine = $factory->machines()->create($request->safe()->except('factory_id'));
 
         return (new MachineResource($machine))->response()->setStatusCode(201);
     }

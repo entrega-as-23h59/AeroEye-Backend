@@ -29,8 +29,11 @@ class FactoryController extends Controller
     public function store(StoreFactoryRequest $request): JsonResponse
     {
         Gate::authorize('create', Factory::class);
+        $enterprise = $request->user()->enterprise;
 
-        $factory = Factory::create($request->validated());
+        abort_if($enterprise === null, Response::HTTP_FORBIDDEN);
+
+        $factory = $enterprise->factories()->create($request->validated());
 
         return (new FactoryResource($factory))->response()->setStatusCode(201);
     }

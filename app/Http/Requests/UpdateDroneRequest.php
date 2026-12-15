@@ -30,6 +30,7 @@ class UpdateDroneRequest extends FormRequest
         $drone = $this->route('drone');
 
         return [
+            'factory_id' => ['prohibited'],
             'name' => ['sometimes', 'string', 'max:255'],
             'serial_number' => ['sometimes', 'string', 'max:255', Rule::unique('drones', 'serial_number')->ignore($drone)],
             'battery_level' => ['sometimes', 'nullable', 'integer', 'between:0,100'],

@@ -8,6 +8,7 @@ use App\Http\Requests\StoreDroneRequest;
 use App\Http\Requests\UpdateDroneRequest;
 use App\Http\Resources\DroneResource;
 use App\Models\Drone;
+use App\Models\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -28,6 +29,8 @@ class DroneController extends Controller
     public function store(StoreDroneRequest $request, CreateDrone $createDrone): JsonResponse
     {
         Gate::authorize('create', Drone::class);
+
+        Factory::visibleTo($request->user())->findOrFail($request->validated('factory_id'));
 
         ['drone' => $drone, 'token' => $token] = $createDrone->handle($request->validated());
 
