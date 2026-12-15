@@ -10,9 +10,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Knuckles\Scribe\Attributes\Unauthenticated;
 
 class AuthController extends Controller
 {
+    #[Unauthenticated]
     public function login(LoginRequest $request){
         $user = User::where('email', $request->email)->first();
 
@@ -38,6 +40,7 @@ class AuthController extends Controller
     public function user(Request $request){
         return response()->json($request->user());
     }
+    #[Unauthenticated]
     public function setPassword(SetPasswordRequest $request): JsonResponse
     {
         $status = Password::broker('invites')->reset(
@@ -57,6 +60,7 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Password set successfully']);
     }
+    #[Unauthenticated]
     public function resetPassword(SetPasswordRequest $request): JsonResponse
     {
         $status = Password::broker('users')->reset(

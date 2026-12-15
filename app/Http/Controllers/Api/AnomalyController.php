@@ -51,7 +51,7 @@ class AnomalyController extends Controller
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
-            ->where('history_id', $anomaly->history_id)
+            ->where('id', $anomaly->id)
             ->where('status', '!=', AnomalyStatus::Resolved->value)
             ->update([
                 'technician_id' => $technicianId,
@@ -72,7 +72,7 @@ class AnomalyController extends Controller
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
-            ->where('history_id', $anomaly->history_id)
+            ->where('id', $anomaly->id)
             ->whereIn('status', [AnomalyStatus::Assigned->value, AnomalyStatus::InProgress->value])
             ->update([
                 'technician_id' => null,
@@ -91,7 +91,7 @@ class AnomalyController extends Controller
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
-            ->where('history_id', $anomaly->history_id)
+            ->where('id', $anomaly->id)
             ->where('status', AnomalyStatus::Detected->value)
             ->update([
                 'status' => AnomalyStatus::Verified->value,
@@ -111,7 +111,7 @@ class AnomalyController extends Controller
         abort_if($anomaly->status === AnomalyStatus::Resolved, 409, 'Anomaly is already resolved');
 
         Anomaly::query()
-            ->where('history_id', $anomaly->history_id)
+            ->where('id', $anomaly->id)
             ->where('status', AnomalyStatus::Assigned->value)
             ->update([
                 'status' => AnomalyStatus::InProgress->value,
@@ -127,7 +127,7 @@ class AnomalyController extends Controller
         abort_if($anomaly->status !== AnomalyStatus::InProgress, 409, 'Anomaly is not in progress');
 
         Anomaly::query()
-            ->where('history_id', $anomaly->history_id)
+            ->where('id', $anomaly->id)
             ->where('status', AnomalyStatus::InProgress->value)
             ->update([
                 'status' => AnomalyStatus::Resolved->value,

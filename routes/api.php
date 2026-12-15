@@ -22,7 +22,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->name('reset-password');
 
 Route::middleware(['auth:sanctum', 'user'])->group(function () {
-    Route::get('/user', fn (Request $request) => $request->user());
+    Route::get('/me', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResources([

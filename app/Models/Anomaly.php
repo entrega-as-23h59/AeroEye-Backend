@@ -67,7 +67,7 @@ class Anomaly extends Model
                 fn ($q) => $q->where('users.id', $user->id)
             ),
 
-            $user->hasRole(UserRole::Technician) => $query->where('technician_id', $user->id),
+            $user->hasRole(UserRole::Technician) => $query->where('technician_id', $user->id)-> where('status','!=', AnomalyStatus::Resolved),
 
             default => $query->whereRaw('1 = 0'),
         };
