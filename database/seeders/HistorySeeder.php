@@ -23,18 +23,21 @@ class HistorySeeder extends Seeder
                 'drone_id' => $firstDrone->id,
                 'registered_temperature' => 72.50,
                 'registered_noise' => 88.10,
+                'recorded_at' => now()->subHours(3),
             ],
             [
                 'machine_id' => $secondMachine->id,
                 'drone_id' => $secondDrone->id,
                 'registered_temperature' => 63.40,
                 'registered_noise' => 91.50,
+                'recorded_at' => now()->subHours(),
             ],
             [
                 'machine_id' => $thirdMachine->id,
                 'drone_id' => $thirdDrone->id,
                 'registered_temperature' => 86.30,
                 'registered_noise' => 96.00,
+                'recorded_at' => now()->subHour(),
             ],
         ];
 
