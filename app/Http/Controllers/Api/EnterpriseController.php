@@ -63,7 +63,7 @@ class EnterpriseController extends Controller
         return response()->noContent();
     }
 
-    public function replaceAdmin(ReplaceAdminRequest $request,Enterprise $enterprise, ReplaceEnterpriseAdmin $replaceEnterpriseAdmin)
+    public function replaceAdmin(ReplaceAdminRequest $request, Enterprise $enterprise, ReplaceEnterpriseAdmin $replaceEnterpriseAdmin): EnterpriseResource
     {
         Gate::authorize('replaceAdmin', $enterprise);
 

@@ -24,7 +24,9 @@ class CreateEnterprise
         });
 
         $enterprise->owner->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($enterprise->owner)
+            Password::broker('invites')->createToken($enterprise->owner),
+            role: UserRole::Admin,
+            enterpriseName: $enterprise->name,
         ));
 
         return $enterprise;

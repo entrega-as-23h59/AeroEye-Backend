@@ -33,8 +33,12 @@ class UserController extends Controller
 
         $user = User::create($request->validated());
 
+        $creator = $request->user();
+
         $user->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($user)
+            Password::broker('invites')->createToken($user),
+            role: $user->role,
+            enterpriseName: $creator->enterprise?->name ?? $creator->factories->first()?->enterprise->name,
         ));
 
         return (new UserResource($user))->response()->setStatusCode(201);
@@ -87,7 +91,10 @@ class UserController extends Controller
         $user->touch();
 
         $user->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($user)
+            Password::broker('invites')->createToken($user),
+            role: $user->role,
+            enterpriseName: $user->enterprise?->name ?? $user->factories->first()?->enterprise->name,
+            factoryNames: $user->factories->pluck('name')->all(),
         ));
 
         return response()->noContent();
@@ -97,7 +104,8 @@ class UserController extends Controller
     {
         Gate::authorize('delete', $user);
 
-        abort_if($user->enterprise()->exists(), 409, 'This user is a member of an enterprise.');
+        abort_if($user->enterprise()->exists(), 409, 'This user owns an enterprise. Replace the enterprise admin first.');
+
         $user->delete();
 
         return response()->noContent();

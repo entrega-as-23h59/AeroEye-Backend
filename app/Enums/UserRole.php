@@ -20,6 +20,17 @@ enum UserRole: string
         };
     }
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::SuperAdmin => 'Super Administrador',
+            self::Admin => 'Administrador',
+            self::Manager => 'Gestor',
+            self::Operator => 'Operador',
+            self::Technician => 'Técnico',
+        };
+    }
+
     public function outranks(self $other): bool
     {
         return $this->rank() > $other->rank();
