@@ -97,6 +97,7 @@ class UserController extends Controller
     {
         Gate::authorize('delete', $user);
 
+        abort_if($user->enterprise()->exists(), 409, 'This user is a member of an enterprise.');
         $user->delete();
 
         return response()->noContent();

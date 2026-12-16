@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateEnterprise;
 use App\Actions\DeleteEnterprise;
+use App\Actions\ReplaceEnterpriseAdmin;
 use App\Actions\RestoreEnterprise;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReplaceAdminRequest;
 use App\Http\Requests\StoreEnterpriseRequest;
 use App\Http\Requests\UpdateEnterpriseRequest;
 use App\Http\Resources\EnterpriseResource;
@@ -59,6 +61,15 @@ class EnterpriseController extends Controller
         $deleteEnterprise->handle($enterprise);
 
         return response()->noContent();
+    }
+
+    public function replaceAdmin(ReplaceAdminRequest $request,Enterprise $enterprise, ReplaceEnterpriseAdmin $replaceEnterpriseAdmin)
+    {
+        Gate::authorize('replaceAdmin', $enterprise);
+
+        return new EnterpriseResource(
+            $replaceEnterpriseAdmin->handle($enterprise, $request->validated())
+        );
     }
 
     public function restore(Enterprise $enterprise, RestoreEnterprise $restoreEnterprise): EnterpriseResource

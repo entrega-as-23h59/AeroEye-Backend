@@ -36,6 +36,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::apiResource('history', HistoryController::class)->except('store');
     Route::apiResource('anomalies', AnomalyController::class)->except('store');
 
+    Route::post('enterprises/{enterprise}/replace-admin', [EnterpriseController::class, 'replaceAdmin'])
+        ->name('enterprises.members.store');
     Route::patch('enterprises/{enterprise}/restore', [EnterpriseController::class, 'restore'])
         ->withTrashed()
         ->name('enterprises.restore');

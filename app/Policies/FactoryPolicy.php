@@ -37,7 +37,7 @@ class FactoryPolicy
      */
     public function update(User $user, Factory $factory): bool
     {
-        return $user->hasRole(UserRole::Admin, UserRole::Manager) && $this->view($user, $factory);
+        return $user->hasRole(UserRole::Admin) && $this->view($user, $factory);
     }
 
     /**

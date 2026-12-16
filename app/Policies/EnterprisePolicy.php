@@ -45,6 +45,10 @@ class EnterprisePolicy
         return $user->hasRole(UserRole::Admin) && $this->view($user, $enterprise);
     }
 
+    public function replaceAdmin(User $user, Enterprise $enterprise): bool
+    {
+        return false;
+    }
     /**
      * Determine whether the user can delete the model.
      */
