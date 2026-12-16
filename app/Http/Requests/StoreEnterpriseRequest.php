@@ -26,12 +26,13 @@ class StoreEnterpriseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => [Rule::exists('users', 'id')->where('role', UserRole::Admin->value)->withoutTrashed(),
-                Rule::unique('enterprises', 'user_id'),'required', 'integer', 'exists:users,id'],
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', 'unique:enterprises,code'],
             'logo_path' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'admin.name' => ['required', 'string', 'max:255'],
+            'admin.email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'admin.photo_path' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

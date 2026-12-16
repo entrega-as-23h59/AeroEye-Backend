@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CreateEnterprise;
 use App\Actions\DeleteEnterprise;
 use App\Actions\RestoreEnterprise;
 use App\Http\Controllers\Controller;
@@ -26,11 +27,11 @@ class EnterpriseController extends Controller
         );
     }
 
-    public function store(StoreEnterpriseRequest $request): JsonResponse
+    public function store(StoreEnterpriseRequest $request, CreateEnterprise $createEnterprise): JsonResponse
     {
         Gate::authorize('create', Enterprise::class);
 
-        $enterprise = Enterprise::create($request->validated());
+        $enterprise = $createEnterprise->handle($request->validated());
 
         return (new EnterpriseResource($enterprise))->response()->setStatusCode(201);
     }
