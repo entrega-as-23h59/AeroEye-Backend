@@ -37,7 +37,9 @@ class UserPolicy
 
     public function changeRole(User $user, User $target): bool
     {
-        return $this->canManage($user, $target);
+        return $user->hasRole(UserRole::Admin)
+            && $target->hasRole(UserRole::Manager, UserRole::Operator)
+            && $this->canManage($user, $target);
     }
 
     public function delete(User $user, User $target): bool

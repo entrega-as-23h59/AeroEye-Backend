@@ -8,6 +8,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Notifications\RolePromotedNotification;
 use App\Notifications\SetPasswordNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,16 @@ class UserController extends Controller
     {
         Gate::authorize('changeRole', $user);
 
+        $previousRole = $user->role;
+
         $user->update(['role' => $request->validated('role')]);
+
+        if ($user->hasVerifiedEmail() && $user->role->outranks($previousRole)) {
+            $user->notify(new RolePromotedNotification(
+                $user->role,
+                $user->factories->first()->enterprise->name,
+            ));
+        }
 
         return new UserResource($user);
     }

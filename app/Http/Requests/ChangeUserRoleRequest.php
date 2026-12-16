@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class ChangeUserRoleRequest extends FormRequest
 {
@@ -32,30 +31,8 @@ class ChangeUserRoleRequest extends FormRequest
         return [
             'role' => [
                 'required',
-                Rule::enum(UserRole::class)->only($this->user()->role->assignableRoles()),
+                Rule::enum(UserRole::class)->only([UserRole::Manager, UserRole::Operator]),
             ],
-        ];
-    }
-
-    /**
-     * Rules about the target user, checked after the field rules.
-     *
-     * @return array<int, callable>
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator): void {
-                $target = $this->route('user');
-
-                if ($this->user()->is($target)) {
-                    $validator->errors()->add('role', 'You cannot change your own role.');
-                }
-
-                if ($target->hasRole(UserRole::Admin)) {
-                    $validator->errors()->add('role', 'The role of an admin cannot be changed.');
-                }
-            },
         ];
     }
 }

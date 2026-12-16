@@ -22,7 +22,7 @@ class MachineController extends Controller
         Gate::authorize('viewAny', Machine::class);
 
         return MachineResource::collection(
-            Machine::visibleTo($request->user())->latest()->paginate(15)
+            Machine::visibleTo($request->user())->with('belongsToFactory')->latest()->paginate(15)
         );
     }
 

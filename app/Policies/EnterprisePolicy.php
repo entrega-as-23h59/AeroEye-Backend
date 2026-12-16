@@ -11,10 +11,6 @@ class EnterprisePolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function before(User $user, string $ability): ?bool
-    {
-        return $user->hasRole(UserRole::SuperAdmin) ? true : null;
-    }
 
     public function viewAny(User $user): bool
     {
@@ -34,7 +30,7 @@ class EnterprisePolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasRole(UserRole::SuperAdmin);
     }
 
     /**
@@ -47,14 +43,14 @@ class EnterprisePolicy
 
     public function replaceAdmin(User $user, Enterprise $enterprise): bool
     {
-        return false;
+        return $user->hasRole(UserRole::SuperAdmin);
     }
     /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Enterprise $enterprise): bool
     {
-        return $user->hasRole(UserRole::Admin) && $this->view($user, $enterprise);
+        return $user->hasRole(UserRole::SuperAdmin);
     }
 
     /**

@@ -5,9 +5,11 @@ namespace App\Actions;
 use App\Enums\UserRole;
 use App\Models\Enterprise;
 use App\Models\User;
+use App\Notifications\RolePromotedNotification;
 use App\Notifications\SetPasswordNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\ValidationException;
 
 class ReplaceEnterpriseAdmin
 {
@@ -21,23 +23,56 @@ class ReplaceEnterpriseAdmin
 
             $currentAdmin = $enterprise->owner()->withTrashed()->first();
 
-            $newAdmin = User::create([...$attributes, 'role' => UserRole::Admin]);
+            $existingUser = User::withTrashed()
+                ->where('email', $attributes['email'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingUser !== null && ! $this->canBePromoted($existingUser, $enterprise)) {
+                throw ValidationException::withMessages([
+                    'email' => 'This user cannot be promoted to admin of this enterprise.',
+                ]);
+            }
+
+            if ($existingUser !== null) {
+                $existingUser->factories()->detach();
+                $existingUser->update(['role' => UserRole::Admin]);
+            }
+
+            $newAdmin = $existingUser ?? User::create([...$attributes, 'role' => UserRole::Admin]);
 
             $enterprise->update(['user_id' => $newAdmin->id]);
             $enterprise->setRelation('owner', $newAdmin);
 
-            $currentAdmin?->tokens()->delete();
-            $currentAdmin?->delete();
+            if ($currentAdmin !== null) {
+                Password::broker('invites')->deleteToken($currentAdmin);
+                $currentAdmin->tokens()->delete();
+
+                $currentAdmin->hasVerifiedEmail()
+                    ? $currentAdmin->delete()
+                    : $currentAdmin->forceDelete();
+            }
 
             return [$enterprise, $newAdmin];
         });
 
-        $newAdmin->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($newAdmin),
-            role: UserRole::Admin,
-            enterpriseName: $enterprise->name,
-        ));
+        if ($newAdmin->hasVerifiedEmail()) {
+            $newAdmin->notify(new RolePromotedNotification(UserRole::Admin, $enterprise->name));
+        } else {
+            $newAdmin->notify(new SetPasswordNotification(
+                Password::broker('invites')->createToken($newAdmin),
+                role: UserRole::Admin,
+                enterpriseName: $enterprise->name,
+            ));
+        }
 
         return $enterprise;
+    }
+
+    private function canBePromoted(User $user, Enterprise $enterprise): bool
+    {
+        return ! $user->trashed()
+            && $user->hasRole(UserRole::Manager, UserRole::Operator)
+            && $user->factories()->where('enterprise_id', $enterprise->id)->exists();
     }
 }

@@ -26,7 +26,7 @@ class MachineResource extends JsonResource
             'location' => $this->location,
             'max_temperature' => $this->max_temperature,
             'max_noise' => $this->max_noise,
-            'qr_code' => $this->when($this->wasRecentlyCreated, fn (): string => $this->qrCodeSvg()),
+            'qr_code' => $this->qrCodeSvg(),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
