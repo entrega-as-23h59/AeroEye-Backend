@@ -21,7 +21,7 @@ class UserPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasRole(UserRole::Admin, UserRole::Manager, UserRole::SuperAdmin);
+        return $user->hasRole(UserRole::Admin, UserRole::Manager);
     }
 
     public function update(User $user, User $target): bool

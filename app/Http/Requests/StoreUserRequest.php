@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Models\Factory;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,8 +29,14 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::enum(UserRole::class)->only($this->user()->role->assignableRoles())],
+            'role' => ['required', Rule::enum(UserRole::class)->only($this->user()->role->factoryMemberRoles())],
             'photo_path' => ['nullable', 'string', 'max:255'],
+            'factory_ids' => ['required', 'array', 'min:1'],
+            'factory_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::in(Factory::visibleTo($this->user())->pluck('factories.id')),
+            ],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CreateUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChangeUserRoleRequest;
 use App\Http\Requests\StoreUserRequest;
@@ -28,19 +29,11 @@ class UserController extends Controller
         );
     }
 
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request, CreateUser $createUser): JsonResponse
     {
         Gate::authorize('create', User::class);
 
-        $user = User::create($request->validated());
-
-        $creator = $request->user();
-
-        $user->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($user),
-            role: $user->role,
-            enterpriseName: $creator->enterprise?->name ?? $creator->factories->first()?->enterprise->name,
-        ));
+        $user = $createUser->handle($request->validated());
 
         return (new UserResource($user))->response()->setStatusCode(201);
     }
