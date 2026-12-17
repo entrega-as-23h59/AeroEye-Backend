@@ -25,6 +25,7 @@ class AnomalyResource extends JsonResource
             'solved_at' => $this->solved_at,
             'factory_name' => $this->history?->machine?->belongsToFactory?->name,
             'enterprise_name' => $this->history?->machine?->belongsToFactory?->enterprise?->name,
+            'machine_name' => $this->history?->machine?->name,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
