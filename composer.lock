@@ -1235,8 +1235,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-03-22T14:47:10+00:00",
-            "published-time": "2026-03-22T14:48:01+00:00"
+            "time": "2026-03-22T14:47:10+00:00"
         },
         {
             "name": "laravel/framework",
@@ -3433,8 +3432,7 @@
                 "issues": "https://github.com/rakutentech/laravel-request-docs/issues",
                 "source": "https://github.com/rakutentech/laravel-request-docs/tree/v2.44"
             },
-            "time": "2026-03-24T10:17:01+00:00",
-            "published-time": "2026-03-24T10:17:33+00:00"
+            "time": "2026-03-24T10:17:01+00:00"
         },
         {
             "name": "ramsey/collection",
@@ -3653,8 +3651,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-07-14T10:45:57+00:00",
-            "published-time": "2026-07-14T10:46:10+00:00"
+            "time": "2026-07-14T10:45:57+00:00"
         },
         {
             "name": "spatie/laravel-package-tools",
@@ -3715,8 +3712,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-28T07:16:50+00:00",
-            "published-time": "2026-09-28T07:17:01+00:00"
+            "time": "2026-09-28T07:16:50+00:00"
         },
         {
             "name": "symfony/clock",
@@ -11247,5 +11243,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
