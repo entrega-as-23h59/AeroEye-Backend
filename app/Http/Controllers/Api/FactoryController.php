@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\DeleteFactory;
+use App\Actions\RestoreFactory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexFactoryRequest;
 use App\Http\Requests\StoreFactoryRequest;
@@ -56,20 +58,20 @@ class FactoryController extends Controller
         return new FactoryResource($factory);
     }
 
-    public function destroy(Factory $factory): Response
+    public function destroy(Factory $factory, DeleteFactory $deleteFactory): Response
     {
         Gate::authorize('delete', $factory);
 
-        $factory->delete();
+        $deleteFactory->handle($factory);
 
         return response()->noContent();
     }
 
-    public function restore(Factory $factory): FactoryResource
+    public function restore(Factory $factory, RestoreFactory $restoreFactory): FactoryResource
     {
         Gate::authorize('restore', $factory);
 
-        $factory->restore();
+        $restoreFactory->handle($factory);
 
         return new FactoryResource($factory);
     }
