@@ -7,25 +7,28 @@ use App\Actions\DeleteEnterprise;
 use App\Actions\ReplaceEnterpriseAdmin;
 use App\Actions\RestoreEnterprise;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexEnterpriseRequest;
 use App\Http\Requests\ReplaceAdminRequest;
 use App\Http\Requests\StoreEnterpriseRequest;
 use App\Http\Requests\UpdateEnterpriseRequest;
 use App\Http\Resources\EnterpriseResource;
 use App\Models\Enterprise;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class EnterpriseController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexEnterpriseRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Enterprise::class);
 
         return EnterpriseResource::collection(
-            Enterprise::visibleTo($request->user())->latest()->paginate(15)
+            Enterprise::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(15)
         );
     }
 

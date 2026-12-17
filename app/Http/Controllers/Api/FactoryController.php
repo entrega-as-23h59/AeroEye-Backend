@@ -3,25 +3,28 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexFactoryRequest;
 use App\Http\Requests\StoreFactoryRequest;
 use App\Http\Requests\UpdateFactoryRequest;
 use App\Http\Resources\FactoryResource;
 use App\Models\Factory;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class FactoryController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexFactoryRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Factory::class);
 
         return FactoryResource::collection(
-            Factory::visibleTo($request->user())->latest()->paginate(15)
+            Factory::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(15)
         );
     }
 

@@ -6,22 +6,25 @@ use App\Actions\AssignTechnician;
 use App\Enums\AnomalyStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AssignAnomalyRequest;
+use App\Http\Requests\IndexAnomalyRequest;
 use App\Http\Requests\UpdateAnomalyRequest;
 use App\Http\Resources\AnomalyResource;
 use App\Models\Anomaly;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class AnomalyController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexAnomalyRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Anomaly::class);
 
         return AnomalyResource::collection(
-            Anomaly::visibleTo($request->user())->latest()->paginate(15)
+            Anomaly::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(15)
         );
     }
 

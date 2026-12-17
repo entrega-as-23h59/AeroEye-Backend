@@ -54,4 +54,23 @@ class Enterprise extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
+
+    /**
+     * @param  array{search?: ?string}  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query->when($filters['search'] ?? null, fn ($q, $search) => $q->search($search));
+    }
+
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(fn ($s) => $s
+            ->where('name', 'like', "%{$search}%")
+            ->orWhere('code', 'like', "%{$search}%")
+            ->orWhereHas('owner', fn ($o) => $o
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"))
+        );
+    }
 }

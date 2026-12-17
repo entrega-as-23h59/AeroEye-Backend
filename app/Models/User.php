@@ -98,4 +98,36 @@ class User extends Authenticatable
             default => $query->where('users.id', $viewer->id),
         };
     }
+
+    /**
+     * @param  array{factoryId?: ?string, role?: ?string, search?: ?string}  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['factoryId'] ?? null, fn ($q, $id) => $q->inFactory($id))
+            ->when($filters['role'] ?? null, fn ($q, $role) => $q->withRole($role))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->search($search));
+    }
+
+    public function scopeInFactory(Builder $query, string $id): Builder
+    {
+        return $query->whereHas(
+            'factories',
+            fn ($f) => $f->where('factories.id', $id)
+        );
+    }
+
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(fn ($s) => $s
+            ->where('name', 'like', "%{$search}%")
+            ->orWhere('email', 'like', "%{$search}%")
+        );
+    }
+
+    public function scopeWithRole(Builder $query, string $role): Builder
+    {
+        return $query->where('role', $role);
+    }
 }

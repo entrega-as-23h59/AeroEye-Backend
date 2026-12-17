@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexMachineRequest;
 use App\Http\Requests\StoreMachineRequest;
 use App\Http\Requests\UpdateMachineRequest;
 use App\Http\Resources\MachineResource;
 use App\Models\Factory;
 use App\Models\Machine;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,12 +17,16 @@ use Illuminate\Validation\ValidationException;
 
 class MachineController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexMachineRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Machine::class);
 
         return MachineResource::collection(
-            Machine::visibleTo($request->user())->with('belongsToFactory')->latest()->paginate(15)
+            Machine::visibleTo($request->user())
+                ->filter($request->validated())
+                ->with('belongsToFactory')
+                ->latest()
+                ->paginate(50)
         );
     }
 

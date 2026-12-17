@@ -64,4 +64,36 @@ class History extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
+
+    /**
+     * @param  array{machineId?: ?string, droneId?: ?string, from?: ?string, to?: ?string}  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['machineId'] ?? null, fn ($q, $id) => $q->forMachine($id))
+            ->when($filters['droneId'] ?? null, fn ($q, $id) => $q->forDrone($id))
+            ->when($filters['from'] ?? null, fn ($q, $date) => $q->recordedFrom($date))
+            ->when($filters['to'] ?? null, fn ($q, $date) => $q->recordedUntil($date));
+    }
+
+    public function scopeForMachine(Builder $query, string $id): Builder
+    {
+        return $query->where('machine_id', $id);
+    }
+
+    public function scopeForDrone(Builder $query, string $id): Builder
+    {
+        return $query->where('drone_id', $id);
+    }
+
+    public function scopeRecordedFrom(Builder $query, string $date): Builder
+    {
+        return $query->whereDate('recorded_at', '>=', $date);
+    }
+
+    public function scopeRecordedUntil(Builder $query, string $date): Builder
+    {
+        return $query->whereDate('recorded_at', '<=', $date);
+    }
 }

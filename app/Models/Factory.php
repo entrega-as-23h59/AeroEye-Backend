@@ -60,4 +60,28 @@ class Factory extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
+
+    /**
+     * @param  array{factoryId?: ?string, search?: ?string}  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['factoryId'] ?? null, fn ($q, $id) => $q->inFactory($id))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->search($search));
+    }
+
+    public function scopeInFactory(Builder $query, string $id): Builder
+    {
+        return $query->whereKey($id);
+    }
+
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(fn ($s) => $s
+            ->where('name', 'like', "%{$search}%")
+            ->orWhere('code', 'like', "%{$search}%")
+            ->orWhere('location', 'like', "%{$search}%")
+        );
+    }
 }

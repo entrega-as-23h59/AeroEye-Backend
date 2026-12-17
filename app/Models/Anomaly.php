@@ -72,4 +72,84 @@ class Anomaly extends Model
             default => $query->whereRaw('1 = 0'),
         };
     }
+
+    /**
+     * @param  array{factoryId?: ?string, resolutionFilter?: ?string, statusFilter?: ?string, typeFilter?: ?string, technicianId?: ?string, machineId?: ?string, droneId?: ?string, from?: ?string, to?: ?string, search?: ?string}  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['factoryId'] ?? null, fn ($q, $id) => $q->inFactory($id))
+            ->when($filters['resolutionFilter'] ?? null, fn ($q, $resolution) => $q->withResolution($resolution))
+            ->when($filters['statusFilter'] ?? null, fn ($q, $status) => $q->withStatus($status))
+            ->when($filters['typeFilter'] ?? null, fn ($q, $type) => $q->ofType($type))
+            ->when($filters['technicianId'] ?? null, fn ($q, $id) => $q->forTechnician($id))
+            ->when($filters['machineId'] ?? null, fn ($q, $id) => $q->forMachine($id))
+            ->when($filters['droneId'] ?? null, fn ($q, $id) => $q->forDrone($id))
+            ->when($filters['from'] ?? null, fn ($q, $date) => $q->createdFrom($date))
+            ->when($filters['to'] ?? null, fn ($q, $date) => $q->createdUntil($date))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->search($search));
+    }
+
+    public function scopeInFactory(Builder $query, string $id): Builder
+    {
+        return $query->whereHas(
+            'history.machine',
+            fn ($m) => $m->where('factory_id', $id)
+        );
+    }
+
+    public function scopeWithResolution(Builder $query, string $resolution): Builder
+    {
+        return $resolution === 'resolved'
+            ? $query->where('status', AnomalyStatus::Resolved)
+            : $query->where('status', '!=', AnomalyStatus::Resolved);
+    }
+
+    public function scopeWithStatus(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    public function scopeOfType(Builder $query, string $type): Builder
+    {
+        return $query->where('type', $type);
+    }
+
+    public function scopeForTechnician(Builder $query, string $id): Builder
+    {
+        return $query->where('technician_id', $id);
+    }
+
+    public function scopeForMachine(Builder $query, string $id): Builder
+    {
+        return $query->whereHas('history', fn ($h) => $h->where('machine_id', $id));
+    }
+
+    public function scopeForDrone(Builder $query, string $id): Builder
+    {
+        return $query->whereHas('history', fn ($h) => $h->where('drone_id', $id));
+    }
+
+    public function scopeCreatedFrom(Builder $query, string $date): Builder
+    {
+        return $query->whereDate('created_at', '>=', $date);
+    }
+
+    public function scopeCreatedUntil(Builder $query, string $date): Builder
+    {
+        return $query->whereDate('created_at', '<=', $date);
+    }
+
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(fn ($s) => $s
+            ->where('type', 'like', "%{$search}%")
+            ->orWhereHas('history.machine', fn ($m) => $m
+                ->where('location', 'like', "%{$search}%")
+                ->orWhere('code', 'like', "%{$search}%"))
+            ->orWhereHas('history.machine.belongsToFactory', fn ($f) => $f->where('name', 'like', "%{$search}%"))
+            ->orWhereHas('technician', fn ($t) => $t->where('name', 'like', "%{$search}%"))
+        );
+    }
 }

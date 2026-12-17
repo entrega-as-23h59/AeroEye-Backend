@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Actions\CreateUser;
 use App\Actions\UpdateUser;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexUserRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Notifications\SetPasswordNotification;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -19,12 +19,15 @@ use Illuminate\Support\Facades\Password;
 
 class UserController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexUserRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', User::class);
 
         return UserResource::collection(
-            User::visibleTo($request->user())->latest()->paginate(15)
+            User::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(50)
         );
     }
 

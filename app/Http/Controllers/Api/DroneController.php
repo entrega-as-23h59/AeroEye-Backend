@@ -4,25 +4,28 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateDrone;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexDroneRequest;
 use App\Http\Requests\StoreDroneRequest;
 use App\Http\Requests\UpdateDroneRequest;
 use App\Http\Resources\DroneResource;
 use App\Models\Drone;
 use App\Models\Factory;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class DroneController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexDroneRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Drone::class);
 
         return DroneResource::collection(
-            Drone::visibleTo($request->user())->latest()->paginate(15)
+            Drone::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(15)
         );
     }
 
