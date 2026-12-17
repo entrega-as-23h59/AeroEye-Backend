@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'drone' => EnsureAuthenticatableIsDrone::class,
         ]);
 
+	$middleware->api(append: [
+            \Rakutentech\LaravelRequestDocs\LaravelRequestDocsMiddleware::class,
+        ]);
+
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? null : '/login'
         );
