@@ -62,11 +62,6 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::delete('machines/{machine}/force', [MachineController::class, 'forceDelete'])
         ->withTrashed()
         ->name('machines.force-delete');
-
-    Route::patch('drones/{drone}/activate', [DroneController::class, 'activate'])
-        ->name('drones.activate');
-    Route::patch('drones/{drone}/deactivate', [DroneController::class, 'deactivate'])
-        ->name('drones.deactivate');
     Route::patch('drones/{drone}/restore', [DroneController::class, 'restore'])
         ->withTrashed()
         ->name('drones.restore');

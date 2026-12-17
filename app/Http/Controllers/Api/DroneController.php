@@ -72,38 +72,6 @@ class DroneController extends Controller
         return new DroneResource($drone);
     }
 
-    public function activate(Drone $drone): DroneResource
-    {
-        Gate::authorize('update', $drone);
-
-        if ($drone->is_active) {
-            abort(422, 'Drone is already active.');
-        }
-
-        $drone->update([
-            'is_active' => true,
-            'active_since' => now(),
-        ]);
-
-        return new DroneResource($drone);
-    }
-
-    public function deactivate(Drone $drone): DroneResource
-    {
-        Gate::authorize('update', $drone);
-
-        if (! $drone->is_active) {
-            abort(422, 'Drone is already inactive.');
-        }
-
-        $drone->update([
-            'is_active' => false,
-            'active_since' => null,
-        ]);
-
-        return new DroneResource($drone);
-    }
-
     public function destroy(Drone $drone): Response
     {
         Gate::authorize('delete', $drone);
