@@ -24,7 +24,7 @@ class AnomalyController extends Controller
             Anomaly::visibleTo($request->user())
                 ->filter($request->validated())
                 ->latest()
-                ->paginate(15)
+                ->paginate(50)
         );
     }
 

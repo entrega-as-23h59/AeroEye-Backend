@@ -24,7 +24,7 @@ class FactoryController extends Controller
             Factory::visibleTo($request->user())
                 ->filter($request->validated())
                 ->latest()
-                ->paginate(15)
+                ->paginate(50)
         );
     }
 

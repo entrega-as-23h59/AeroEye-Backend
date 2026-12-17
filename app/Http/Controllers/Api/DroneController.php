@@ -25,7 +25,7 @@ class DroneController extends Controller
             Drone::visibleTo($request->user())
                 ->filter($request->validated())
                 ->latest()
-                ->paginate(15)
+                ->paginate(50)
         );
     }
 

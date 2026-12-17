@@ -4,24 +4,27 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateHistory;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexHistoryRequest;
 use App\Http\Requests\StoreHistoryRequest;
 use App\Http\Requests\UpdateHistoryRequest;
 use App\Http\Resources\HistoryResource;
 use App\Models\History;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class HistoryController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexHistoryRequest $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', History::class);
 
         return HistoryResource::collection(
-            History::visibleTo($request->user())->latest()->paginate(15)
+            History::visibleTo($request->user())
+                ->filter($request->validated())
+                ->latest()
+                ->paginate(50)
         );
     }
 

@@ -28,7 +28,7 @@ class EnterpriseController extends Controller
             Enterprise::visibleTo($request->user())
                 ->filter($request->validated())
                 ->latest()
-                ->paginate(15)
+                ->paginate(50)
         );
     }
 
