@@ -58,7 +58,7 @@ class EnterprisePolicy
      */
     public function restore(User $user, Enterprise $enterprise): bool
     {
-        return $user->hasRole(UserRole::Admin)
+        return $user->hasRole(UserRole::SuperAdmin)
             && Enterprise::visibleTo($user)->withTrashed()->whereKey($enterprise->id)->exists();
     }
 
