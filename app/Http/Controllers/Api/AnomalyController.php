@@ -23,6 +23,7 @@ class AnomalyController extends Controller
         return AnomalyResource::collection(
             Anomaly::visibleTo($request->user())
                 ->filter($request->validated())
+                ->with('history.machine.belongsToFactory.enterprise')
                 ->latest()
                 ->paginate(50)
         );

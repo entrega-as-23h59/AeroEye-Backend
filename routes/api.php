@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AnomalyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DroneController;
 use App\Http\Controllers\Api\EnterpriseController;
 use App\Http\Controllers\Api\FactoryController;
@@ -24,6 +25,9 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::get('/me', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('dashboard/summary', [DashboardController::class, 'summary'])
+        ->name('dashboard.summary');
 
     Route::apiResources([
         'enterprises' => EnterpriseController::class,
