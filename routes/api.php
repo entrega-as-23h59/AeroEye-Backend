@@ -45,10 +45,6 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->withTrashed()
         ->name('enterprises.force-delete');
 
-    Route::post('factories/{factory}/users', [FactoryController::class, 'addMember'])
-        ->name('factories.members.store');
-    Route::delete('factories/{factory}/users/{user}', [FactoryController::class, 'removeMember'])
-        ->name('factories.members.destroy');
     Route::patch('factories/{factory}/restore', [FactoryController::class, 'restore'])
         ->withTrashed()
         ->name('factories.restore');
@@ -98,8 +94,6 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->withTrashed()
         ->name('anomalies.force-delete');
 
-    Route::patch('users/{user}/role', [UserController::class, 'changeRole'])
-        ->name('users.change-role');
     Route::post('users/{user}/resend-invite', [UserController::class, 'resendInvite'])
         ->name('users.resend-invite');
     Route::post('users/{user}/send-password-reset', [UserController::class, 'sendPasswordReset'])

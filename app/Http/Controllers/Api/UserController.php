@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateUser;
+use App\Actions\UpdateUser;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ChangeUserRoleRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use App\Notifications\RolePromotedNotification;
 use App\Notifications\SetPasswordNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,32 +44,13 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
-    public function update(UpdateUserRequest $request, User $user): UserResource
+    public function update(UpdateUserRequest $request, User $user, UpdateUser $updateUser): UserResource
     {
         Gate::authorize('update', $user);
 
-        $user->update($request->validated());
-
-        return new UserResource($user);
+        return new UserResource($updateUser->handle($user, $request->user(), $request->validated()));
     }
 
-    public function changeRole(ChangeUserRoleRequest $request, User $user): UserResource
-    {
-        Gate::authorize('changeRole', $user);
-
-        $previousRole = $user->role;
-
-        $user->update(['role' => $request->validated('role')]);
-
-        if ($user->hasVerifiedEmail() && $user->role->outranks($previousRole)) {
-            $user->notify(new RolePromotedNotification(
-                $user->role,
-                $user->factories->first()->enterprise->name,
-            ));
-        }
-
-        return new UserResource($user);
-    }
     public function sendPasswordReset(User $user)
     {
         Gate::authorize('resetPassword', $user);

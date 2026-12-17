@@ -35,13 +35,6 @@ class UserPolicy
         return User::visibleTo($user)->whereKey($target->id)->exists();
     }
 
-    public function changeRole(User $user, User $target): bool
-    {
-        return $user->hasRole(UserRole::Admin)
-            && $target->hasRole(UserRole::Manager, UserRole::Operator)
-            && $this->canManage($user, $target);
-    }
-
     public function delete(User $user, User $target): bool
     {
         return $this->canManage($user, $target);

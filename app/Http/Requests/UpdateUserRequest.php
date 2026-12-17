@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UserRole;
+use App\Models\Factory;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,6 +30,9 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->route('user');
+        $editor = $this->user();
+        $isSelfEdit = $editor->is($user);
+        $isFactoryMember = $user->hasRole(UserRole::Manager, UserRole::Operator);
 
         return [
             'name' => [
@@ -53,6 +58,22 @@ class UpdateUserRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:255'
+            ],
+            'role' => [
+                Rule::prohibitedIf($isSelfEdit || ! $isFactoryMember || ! $editor->hasRole(UserRole::Admin)),
+                'sometimes',
+                Rule::enum(UserRole::class)->only([UserRole::Manager, UserRole::Operator]),
+            ],
+            'factory_ids' => [
+                Rule::prohibitedIf($isSelfEdit || ! $isFactoryMember),
+                'sometimes',
+                'array',
+                'min:1',
+            ],
+            'factory_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::in(Factory::visibleTo($editor)->pluck('factories.id')),
             ],
         ];
     }
