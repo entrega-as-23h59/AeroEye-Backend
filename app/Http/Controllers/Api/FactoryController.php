@@ -27,6 +27,7 @@ class FactoryController extends Controller
                 ->filter($request->validated())
                 ->latest()
                 ->paginate(50)
+                ->withQueryString()
         );
     }
 

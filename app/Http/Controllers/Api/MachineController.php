@@ -27,6 +27,7 @@ class MachineController extends Controller
                 ->with('belongsToFactory')
                 ->latest()
                 ->paginate(50)
+                ->withQueryString()
         );
     }
 

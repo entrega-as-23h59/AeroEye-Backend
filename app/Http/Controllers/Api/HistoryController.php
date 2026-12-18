@@ -25,6 +25,7 @@ class HistoryController extends Controller
                 ->filter($request->validated())
                 ->latest()
                 ->paginate(50)
+                ->withQueryString()
         );
     }
 
