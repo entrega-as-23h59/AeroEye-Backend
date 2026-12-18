@@ -34,6 +34,11 @@ class DronePolicy
         return $user->hasRole(UserRole::Admin, UserRole::Manager);
     }
 
+    public function ping(Drone $actor, Drone $drone): bool
+    {
+        return $actor->is($drone);
+    }
+
     public function issueToken(User $user, Drone $drone): bool
     {
         return $this->update($user, $drone);

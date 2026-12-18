@@ -16,7 +16,11 @@ class EnsureAuthenticatableIsDrone
     {
         $drone = $request->user();
 
-        if (! $drone instanceof Drone || ! $drone->is_active || ! $drone->tokenCan('telemetry:write')) {
+        if (! $drone instanceof Drone || ! $drone->tokenCan('telemetry:write')) {
+            abort(403, 'This action is only available to drones.');
+        }
+
+        if (! $drone->is_active && ! $request->routeIs('drones.ping')) {
             abort(403, 'This action is only available to active drones.');
         }
 

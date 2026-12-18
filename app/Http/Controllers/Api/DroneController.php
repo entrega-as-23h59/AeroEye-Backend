@@ -11,6 +11,7 @@ use App\Http\Resources\DroneResource;
 use App\Models\Drone;
 use App\Models\Factory;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +29,24 @@ class DroneController extends Controller
                 ->paginate(50)
                 ->withQueryString()
         );
+    }
+
+    public function ping(Request $request, Drone $drone): JsonResponse
+    {
+        Gate::authorize('ping', $drone);
+
+        $data = $request->validate([
+            'battery_level' => ['nullable', 'integer', 'between:0,100'],
+        ]);
+
+        $drone->update([
+            'last_ping' => now(),
+            'battery_level' => $data['battery_level'] ?? $drone->battery_level,
+            'is_active' => true,
+            'active_since' => $drone->is_active ? ($drone->active_since ?? now()) : now(),
+        ]);
+
+        return response()->json(['message' => 'Ping received']);
     }
 
     public function store(StoreDroneRequest $request, CreateDrone $createDrone): JsonResponse
