@@ -46,7 +46,7 @@ class DroneController extends Controller
             'active_since' => $drone->is_active ? ($drone->active_since ?? now()) : now(),
         ]);
 
-        return response()->json(['message' => 'Ping received']);
+        return response()->json(['message' => 'Pong']);
     }
 
     public function store(StoreDroneRequest $request, CreateDrone $createDrone): JsonResponse
