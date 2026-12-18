@@ -34,6 +34,8 @@ class CreateHistory
             $drone->update(array_filter([
                 'last_ping' => now(),
                 'battery_level' => $data['battery_level'] ?? null,
+                'is_active' => true,
+                'active_since' => $drone->is_active ? ($drone->active_since ?? now()) : now(),
             ], fn ($value) => $value !== null));
 
             $this->recordAnomalies->handle($history, $data['detections'] ?? []);

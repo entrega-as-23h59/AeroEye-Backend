@@ -20,10 +20,6 @@ class EnsureAuthenticatableIsDrone
             abort(403, 'This action is only available to drones.');
         }
 
-        if (! $drone->is_active && ! $request->routeIs('drones.ping')) {
-            abort(403, 'This action is only available to active drones.');
-        }
-
         return $next($request);
     }
 }
