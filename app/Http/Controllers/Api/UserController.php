@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateUser;
+use App\Actions\SendInvite;
 use App\Actions\UpdateUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexUserRequest;
@@ -10,7 +11,6 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use App\Notifications\SetPasswordNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -68,7 +68,7 @@ class UserController extends Controller
 
     }
 
-    public function resendInvite(User $user): Response
+    public function resendInvite(User $user, SendInvite $sendInvite): Response
     {
         Gate::authorize('resendInvite', $user);
 
@@ -76,12 +76,7 @@ class UserController extends Controller
 
         $user->touch();
 
-        $user->notify(new SetPasswordNotification(
-            Password::broker('invites')->createToken($user),
-            role: $user->role,
-            enterpriseName: $user->enterprise?->name ?? $user->factories->first()?->enterprise->name,
-            factoryNames: $user->factories->pluck('name')->all(),
-        ));
+        $sendInvite->handle($user);
 
         return response()->noContent();
     }
