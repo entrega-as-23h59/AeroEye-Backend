@@ -94,9 +94,9 @@ class DashboardController extends Controller
                 'factory_name' => $anomaly->history?->machine?->belongsToFactory?->name,
                 'technician_id' => $anomaly->technician_id,
                 'technician_name' => $anomaly->technician?->name,
-                'created_at' => $anomaly->created_at?->toJSON(),
-                'recorded_at' => $anomaly->history?->recorded_at?->toJSON(),
-                'solved_at' => $anomaly->solved_at?->toJSON(),
+                'created_at' => $anomaly->created_at,
+                'recorded_at' => $anomaly->history?->recorded_at,
+                'solved_at' => $anomaly->solved_at,
             ]);
     }
 

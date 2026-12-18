@@ -17,6 +17,7 @@ class DroneResource extends JsonResource
         return [
             'id' => $this->id,
             'factory_id' => $this->factory_id,
+            'factory_name' => $this->belongsToFactory?->name,
             'name' => $this->name,
             'serial_number' => $this->serial_number,
             'battery_level' => $this->battery_level,

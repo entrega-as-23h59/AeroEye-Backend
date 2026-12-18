@@ -50,7 +50,7 @@ class AnomaliesDetected implements ShouldBroadcast, ShouldDispatchAfterCommit
             'machine_name' => $this->history->machine->name,
             'registered_temperature' => $this->history->registered_temperature,
             'registered_noise' => $this->history->registered_noise,
-            'recorded_at' => $this->history->recorded_at->toJSON(),
+            'recorded_at' => $this->history->recorded_at->jsonSerialize(),
             'anomalies' => $this->history->anomalies->map(fn (Anomaly $anomaly) => [
                 'id' => $anomaly->id,
                 'type' => $anomaly->type->value,

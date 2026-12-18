@@ -21,6 +21,7 @@ class MachineResource extends JsonResource
         return [
             'id' => $this->id,
             'factory_id' => $this->factory_id,
+            'factory_name' => $this->belongsToFactory?->name,
             'name' => $this->name,
             'code' => $this->code,
             'location' => $this->location,
