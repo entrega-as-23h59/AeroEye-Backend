@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\UserRole;
+use App\Models\Anomaly;
 use App\Models\Drone;
 use App\Models\User;
 
@@ -45,6 +46,12 @@ class DronePolicy
     {
         return $user->hasRole(UserRole::Admin, UserRole::Manager)
             && $this->view($user, $drone);
+    }
+
+    public function control(User $user, Drone $drone): bool
+    {
+        return $user->hasRole(UserRole::Technician)
+            && Anomaly::visibleTo($user)->forDrone($drone->id)->exists();
     }
 
     /**
