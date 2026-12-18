@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('serial_number')->unique();
             $table->unsignedTinyInteger('battery_level')->nullable();
-            $table->boolean('is_active')->default(false);
+            $table->boolean('is_active')->default(true);
             $table->timestamp('active_since')->nullable();
             $table->timestamp('last_ping')->nullable();
             $table->timestamps();
