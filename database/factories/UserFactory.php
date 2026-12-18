@@ -44,4 +44,9 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function invited(): static
+    {
+        return $this->state(['email_verified_at' => null, 'password' => null]);
+    }
 }

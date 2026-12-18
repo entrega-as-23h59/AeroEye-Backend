@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             DroneSeeder::class,
             HistorySeeder::class,
             AnomalySeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

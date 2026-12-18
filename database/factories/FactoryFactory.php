@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Enterprise;
 use App\Models\Factory as FactoryModel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,10 @@ class FactoryFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'enterprise_id' => Enterprise::factory(),
+            'name' => fake()->city().' Plant',
+            'code' => fake()->unique()->bothify('FAC-####??'),
+            'location' => fake()->city(),
         ];
     }
 }
