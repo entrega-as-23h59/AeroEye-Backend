@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Events\AnomaliesDetected;
 use App\Models\Drone;
 use App\Models\History;
 use App\Models\Machine;
@@ -37,6 +38,9 @@ class CreateHistory
 
             $this->recordAnomalies->handle($history, $data['detections'] ?? []);
 
+            if ($history->anomalies()->exists()) {
+                AnomaliesDetected::dispatch($history);
+            }
             return $history;
         });
     }
