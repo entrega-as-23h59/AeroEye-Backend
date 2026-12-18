@@ -26,6 +26,7 @@ class AnomalyController extends Controller
                 ->with('history.machine.belongsToFactory.enterprise')
                 ->latest()
                 ->paginate(50)
+                ->withQueryString()
         );
     }
 

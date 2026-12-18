@@ -101,9 +101,10 @@ class Anomaly extends Model
 
     public function scopeWithResolution(Builder $query, string $resolution): Builder
     {
-        return $resolution === 'resolved'
-            ? $query->where('status', AnomalyStatus::Resolved)
-            : $query->where('status', '!=', AnomalyStatus::Resolved);
+        return match ($resolution) {
+            'resolved' => $query->where('status', AnomalyStatus::Resolved),
+            'active' => $query->where('status', '!=', AnomalyStatus::Resolved),
+        };
     }
 
     public function scopeWithStatus(Builder $query, string $status): Builder

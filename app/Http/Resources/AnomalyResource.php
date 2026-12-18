@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\AnomalyStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,7 @@ class AnomalyResource extends JsonResource
             'factory_name' => $this->history?->machine?->belongsToFactory?->name,
             'enterprise_name' => $this->history?->machine?->belongsToFactory?->enterprise?->name,
             'machine_name' => $this->history?->machine?->name,
+            'is_resolved' => $this->status === AnomalyStatus::Resolved,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
