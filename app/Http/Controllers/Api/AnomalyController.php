@@ -100,6 +100,22 @@ class AnomalyController extends Controller
 
     }
 
+    public function unverify(Anomaly $anomaly): AnomalyResource
+    {
+        Gate::authorize('unverify', $anomaly);
+
+        $updated = Anomaly::query()
+            ->where('id', $anomaly->id)
+            ->where('status', AnomalyStatus::Verified->value)
+            ->update([
+                'status' => AnomalyStatus::Detected->value,
+            ]);
+
+        abort_if($updated === 0, 409, 'Only verified anomalies can be moved back to detected');
+
+        return new AnomalyResource($anomaly->refresh());
+    }
+
     public function start(Anomaly $anomaly): AnomalyResource
     {
         Gate::authorize('start', $anomaly);

@@ -80,6 +80,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
 
     Route::patch('anomalies/{anomaly}/verify', [AnomalyController::class, 'verify'])
         ->name('anomalies.verify');
+    Route::patch('anomalies/{anomaly}/unverify', [AnomalyController::class, 'unverify'])
+        ->name('anomalies.unverify');
     Route::patch('anomalies/{anomaly}/assign', [AnomalyController::class, 'assign'])
         ->name('anomalies.assign');
     Route::patch('anomalies/{anomaly}/unassign', [AnomalyController::class, 'unassign'])
