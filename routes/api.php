@@ -62,6 +62,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::delete('machines/{machine}/force', [MachineController::class, 'forceDelete'])
         ->withTrashed()
         ->name('machines.force-delete');
+    Route::post('drones/{drone}/token', [DroneController::class, 'issueToken'])
+        ->name('drones.token.issue');
     Route::patch('drones/{drone}/restore', [DroneController::class, 'restore'])
         ->withTrashed()
         ->name('drones.restore');
@@ -104,6 +106,10 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->withTrashed()
         ->name('users.force-delete');
 });
+
+Route::post('drones/token/refresh', [DroneController::class, 'refreshToken'])
+    ->middleware(['auth:sanctum', 'throttle:10,1'])
+    ->name('drones.token.refresh');
 
 Route::middleware(['auth:sanctum', 'drone'])->group(function () {
     Route::post('drones/{drone}/ping', [DroneController::class, 'ping'])

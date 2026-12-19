@@ -10,6 +10,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('model:prune')->daily();
+Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 Schedule::call(function () {
     $limit = now()->subHours(3);

@@ -24,6 +24,7 @@ class DroneResource extends JsonResource
             'is_active' => $this->is_active,
             'active_since' => $this->active_since,
             'last_ping' => $this->last_ping,
+            'anomalies_count' => $this->anomalies_count ?? $this->anomalies()->count(),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

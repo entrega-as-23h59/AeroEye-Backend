@@ -24,7 +24,7 @@ class MachineController extends Controller
         return MachineResource::collection(
             Machine::visibleTo($request->user())
                 ->filter($request->validated())
-                ->with('belongsToFactory')
+                ->with(['belongsToFactory', 'latestHistory'])
                 ->latest()
                 ->paginate(50)
                 ->withQueryString()

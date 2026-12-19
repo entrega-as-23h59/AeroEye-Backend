@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -35,6 +36,20 @@ class Drone extends Model implements AuthenticatableContract
         ];
     }
 
+    /**
+     * @return array{token: string, expires_in: int, refresh_token: string}
+     */
+    public function issueTokens(): array
+    {
+        $expiresIn = 3600;
+
+        return [
+            'token' => $this->createToken('access', ['telemetry:write'], now()->addSeconds($expiresIn))->plainTextToken,
+            'expires_in' => $expiresIn,
+            'refresh_token' => $this->createToken('refresh', ['token:refresh'], now()->addDays(30))->plainTextToken,
+        ];
+    }
+
     public function belongsToFactory(): BelongsTo
     {
         return $this->belongsTo(Factory::class, 'factory_id');
@@ -43,6 +58,11 @@ class Drone extends Model implements AuthenticatableContract
     public function history(): HasMany
     {
         return $this->hasMany(History::class);
+    }
+
+    public function anomalies(): HasManyThrough
+    {
+        return $this->hasManyThrough(Anomaly::class, History::class);
     }
 
     public function scopeVisibleTo(Builder $query, User $user): Builder

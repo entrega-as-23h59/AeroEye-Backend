@@ -20,8 +20,9 @@ After that, each one in their terminal:
 
 ```bash
 php artisan serve           # API
-php artisan queue:work      # send the emails
-php artisan schedule:work   # scheduled tasks (prune)
+php artisan queue:work      # send the emails and broadcast the anomalies
+php artisan schedule:work   # scheduled tasks (prune, deactivate silent drones)
+php artisan reverb:start    # websockets server
 ```
 
 ## About Laravel

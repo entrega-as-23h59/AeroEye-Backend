@@ -24,6 +24,8 @@ class DroneController extends Controller
 
         return DroneResource::collection(
             Drone::visibleTo($request->user())
+                ->with('belongsToFactory')
+                ->withCount('anomalies')
                 ->filter($request->validated())
                 ->latest()
                 ->paginate(50)
@@ -55,10 +57,10 @@ class DroneController extends Controller
 
         Factory::visibleTo($request->user())->findOrFail($request->validated('factory_id'));
 
-        ['drone' => $drone, 'token' => $token] = $createDrone->handle($request->validated());
+        ['drone' => $drone, 'tokens' => $tokens] = $createDrone->handle($request->validated());
 
         return (new DroneResource($drone))
-            ->additional(['token' => $token])
+            ->additional($tokens)
             ->response()
             ->setStatusCode(201);
     }
@@ -68,12 +70,23 @@ class DroneController extends Controller
         Gate::authorize('issueToken', $drone);
 
         $drone->tokens()->delete();
-        $token = $drone->createToken('drone', ['telemetry:write']);
 
-        return response()->json([
-            'token' => $token
-        ],201);
+        return response()->json($drone->issueTokens(), 201);
+    }
 
+    public function refreshToken(Request $request): JsonResponse
+    {
+        Gate::authorize('refreshToken', Drone::class);
+
+        $drone = $request->user();
+        $oldToken = $drone->currentAccessToken();
+        $oldTokenExpiresAt = now()->addMinutes(5);
+
+        if ($oldToken->expires_at->gt($oldTokenExpiresAt)) {
+            $oldToken->update(['expires_at' => $oldTokenExpiresAt]);
+        }
+
+        return response()->json($drone->issueTokens());
     }
 
     public function show(Drone $drone): DroneResource

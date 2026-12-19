@@ -39,6 +39,11 @@ class DronePolicy
         return $actor->is($drone);
     }
 
+    public function refreshToken(User|Drone $actor): bool
+    {
+        return $actor instanceof Drone && $actor->tokenCan('token:refresh');
+    }
+
     public function issueToken(User $user, Drone $drone): bool
     {
         return $this->update($user, $drone);
