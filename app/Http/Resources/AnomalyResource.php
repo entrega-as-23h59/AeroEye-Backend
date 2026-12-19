@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\AnomalyStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class AnomalyResource extends JsonResource
 {
@@ -22,7 +23,9 @@ class AnomalyResource extends JsonResource
             'technician_name' => $this->technician?->name,
             'type' => $this->type,
             'status' => $this->status,
-            'media_path' => $this->media_path,
+            'image_url' => $this->media_path
+                ? Storage::disk('local')->temporaryUrl($this->media_path, now()->addMinutes(30))
+                : null,
             'annotations' => $this->annotations,
             'solved_at' => $this->solved_at,
             'recorded_at' => $this->history?->recorded_at,

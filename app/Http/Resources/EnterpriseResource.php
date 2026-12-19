@@ -17,6 +17,7 @@ class EnterpriseResource extends JsonResource
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
+            'user_name' => $this->owner->name,
             'name' => $this->name,
             'code' => $this->code,
             'logo_path' => $this->logo_path,

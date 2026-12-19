@@ -25,6 +25,7 @@ class UserController extends Controller
 
         return UserResource::collection(
             User::visibleTo($request->user())
+                ->with(['enterprise', 'factories.enterprise'])
                 ->filter($request->validated())
                 ->latest()
                 ->paginate(50)
@@ -45,7 +46,7 @@ class UserController extends Controller
     {
         Gate::authorize('view', $user);
 
-        return new UserResource($user);
+        return new UserResource($user->load(['enterprise', 'factories.enterprise']));
     }
 
     public function update(UpdateUserRequest $request, User $user, UpdateUser $updateUser): UserResource
@@ -87,6 +88,8 @@ class UserController extends Controller
         Gate::authorize('delete', $user);
 
         abort_if($user->enterprise()->exists(), 409, 'This user owns an enterprise. Replace the enterprise admin first.');
+
+        $user->tokens()->delete();
 
         $user->delete();
 

@@ -30,7 +30,6 @@ class UpdateAnomalyRequest extends FormRequest
     {
         return [
             'type' => ['sometimes', Rule::enum(AnomalyType::class)],
-            'media_path' => ['sometimes', 'nullable', 'string', 'max:255'],
             'annotations' => ['sometimes', 'nullable', 'array'],
         ];
     }

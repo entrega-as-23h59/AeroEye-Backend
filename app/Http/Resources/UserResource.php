@@ -15,12 +15,16 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'role' => $this->role,
             'photo_path' => $this->photo_path,
-            $this->mergeWhen($this->relationLoaded('factories'), fn (): array => [
-                'enterprise_id' => $this->factories->first()?->enterprise_id,
-                'enterprise_name' => $this->factories->first()?->enterprise?->name,
-                'factory_ids' => $this->factories->pluck('id'),
-                'factory_names' => $this->factories->pluck('name'),
-            ]),
+            $this->mergeWhen($this->relationLoaded('factories'), function (): array {
+                $enterprise = $this->enterprise ?? $this->factories->first()?->enterprise;
+
+                return [
+                    'enterprise_id' => $enterprise?->id,
+                    'enterprise_name' => $enterprise?->name,
+                    'factory_ids' => $this->factories->pluck('id'),
+                    'factory_names' => $this->factories->pluck('name'),
+                ];
+            }),
             $this->mergeWhen(
                 in_array($request->user()?->role, [UserRole::Admin, UserRole::Manager, UserRole::SuperAdmin], true),
                 [
