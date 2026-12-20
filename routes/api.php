@@ -56,6 +56,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->withTrashed()
         ->name('factories.force-delete');
 
+    Route::get('machines/{machine}/charts', [MachineController::class, 'charts'])
+        ->name('machines.charts');
     Route::patch('machines/{machine}/restore', [MachineController::class, 'restore'])
         ->withTrashed()
         ->name('machines.restore');

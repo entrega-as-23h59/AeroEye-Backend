@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexMachineRequest;
 use App\Http\Requests\StoreMachineRequest;
@@ -10,6 +11,7 @@ use App\Http\Resources\MachineResource;
 use App\Models\Factory;
 use App\Models\Machine;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -54,6 +56,35 @@ class MachineController extends Controller
         Gate::authorize('view', $machine);
 
         return new MachineResource($machine);
+    }
+
+    public function charts(Request $request, Machine $machine): JsonResponse
+    {
+
+        Gate::authorize('view', $machine);
+
+        $days = collect(range(6, 0))->map(fn (int $daysAgo) => today()->subDays($daysAgo));
+
+        $averages = $machine->history()
+            ->where('recorded_at', '>=', $days->first())
+            ->where('recorded_at', '<', today()->addDay())
+            ->selectRaw('DATE(recorded_at) as day, AVG(registered_temperature) as temperature, AVG(registered_noise) as noise')
+            ->groupByRaw('DATE(recorded_at)')
+            ->toBase()
+            ->get()
+            ->keyBy('day');
+
+        $dailyAverages = fn (string $reading) => $days->map(function ($day) use ($averages, $reading): ?float {
+            $average = $averages->get($day->toDateString())?->{$reading};
+
+            return $average === null ? null : round((float) $average, 1);
+        });
+
+        return response()->json([
+            'labels' => $days->map->format('d/m'),
+            'temperatures' => $dailyAverages('temperature'),
+            'noises' => $dailyAverages('noise'),
+        ]);
     }
 
     public function update(UpdateMachineRequest $request, Machine $machine): MachineResource

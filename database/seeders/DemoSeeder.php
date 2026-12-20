@@ -17,6 +17,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DemoSeeder extends Seeder
 {
@@ -32,6 +33,8 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
+        $this->copyAnomalyImages();
+
         if (Enterprise::withTrashed()->where('code', 'DEMO-01')->exists()) {
             $this->command?->warn('Demo data already exists, skipping.');
 
@@ -47,6 +50,16 @@ class DemoSeeder extends Seeder
 
             $this->createEdgeCases();
         });
+    }
+
+    private function copyAnomalyImages(): void
+    {
+        foreach ([AnomalyType::Oil, AnomalyType::Smoke] as $type) {
+            Storage::disk('local')->put(
+                "anomalies/demo/{$type->value}.jpg",
+                file_get_contents(database_path("seeders/images/{$type->value}.jpg")),
+            );
+        }
     }
 
     /**
