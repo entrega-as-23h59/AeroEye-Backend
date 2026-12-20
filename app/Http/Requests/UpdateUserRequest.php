@@ -56,8 +56,8 @@ class UpdateUserRequest extends FormRequest
             'photo_path' => [
                 'sometimes',
                 'nullable',
-                'string',
-                'max:255'
+                'image',
+                'max:5120',
             ],
             'role' => [
                 Rule::prohibitedIf($isSelfEdit || ! $isFactoryMember || ! $editor->hasRole(UserRole::Admin)),

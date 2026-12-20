@@ -28,11 +28,11 @@ class StoreEnterpriseRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:255', 'unique:enterprises,code'],
-            'logo_path' => ['nullable', 'string', 'max:255'],
+            'logo_path' => ['nullable', 'image', 'max:5120'],
             'description' => ['nullable', 'string'],
             'admin.name' => ['required', 'string', 'max:255'],
             'admin.email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'admin.photo_path' => ['nullable', 'string', 'max:255'],
+            'admin.photo_path' => ['nullable', 'image', 'max:5120'],
         ];
     }
 }

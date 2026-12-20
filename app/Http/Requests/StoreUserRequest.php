@@ -30,7 +30,7 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::enum(UserRole::class)->only($this->user()->role->factoryMemberRoles())],
-            'photo_path' => ['nullable', 'string', 'max:255'],
+            'photo_path' => ['nullable', 'image', 'max:5120'],
             'factory_ids' => ['required', 'array', 'min:1'],
             'factory_ids.*' => [
                 'integer',

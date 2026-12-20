@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class EnterpriseController extends Controller
 {
@@ -53,7 +54,18 @@ class EnterpriseController extends Controller
     {
         Gate::authorize('update', $enterprise);
 
-        $enterprise->update($request->validated());
+        $data = $request->validated();
+        $previousLogo = $enterprise->logo_path;
+
+        if ($request->hasFile('logo_path')) {
+            $data['logo_path'] = $request->file('logo_path')->store('enterprises', 'local');
+        }
+
+        $enterprise->update($data);
+
+        if ($enterprise->wasChanged('logo_path') && str_starts_with($previousLogo ?? '', 'enterprises/')) {
+            Storage::disk('local')->delete($previousLogo);
+        }
 
         return new EnterpriseResource($enterprise);
     }

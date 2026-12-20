@@ -7,6 +7,7 @@ use App\Models\Enterprise;
 use App\Models\User;
 use App\Notifications\RolePromotedNotification;
 use App\Notifications\SetPasswordNotification;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 class ReplaceEnterpriseAdmin
 {
     /**
-     * @param  array{name: string, email: string, photo_path?: ?string}  $attributes
+     * @param  array{name: string, email: string, photo_path?: ?UploadedFile}  $attributes
      */
     public function handle(Enterprise $enterprise, array $attributes): Enterprise
     {
@@ -39,7 +40,11 @@ class ReplaceEnterpriseAdmin
                 $existingUser->update(['role' => UserRole::Admin]);
             }
 
-            $newAdmin = $existingUser ?? User::create([...$attributes, 'role' => UserRole::Admin]);
+            $newAdmin = $existingUser ?? User::create([
+                ...$attributes,
+                'photo_path' => ($attributes['photo_path'] ?? null)?->store('users', 'local'),
+                'role' => UserRole::Admin,
+            ]);
 
             $enterprise->update(['user_id' => $newAdmin->id]);
             $enterprise->setRelation('owner', $newAdmin);

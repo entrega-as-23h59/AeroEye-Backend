@@ -32,7 +32,7 @@ class UpdateEnterpriseRequest extends FormRequest
         return [
             'name' => ['sometimes', 'string', 'max:255'],
             'code' => ['sometimes', 'string', 'max:255', Rule::unique('enterprises', 'code')->ignore($enterprise)],
-            'logo_path' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'logo_path' => ['sometimes', 'nullable', 'image', 'max:5120'],
             'description' => ['sometimes', 'nullable', 'string'],
         ];
     }
