@@ -36,4 +36,14 @@ class UpdateEnterpriseRequest extends FormRequest
             'description' => ['sometimes', 'nullable', 'string'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'logo_path.uploaded' => 'The logo could not be uploaded. Make sure the file is 5 MB or smaller.',
+        ];
+    }
 }

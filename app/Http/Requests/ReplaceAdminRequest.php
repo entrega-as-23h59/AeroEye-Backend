@@ -28,4 +28,14 @@ class ReplaceAdminRequest extends FormRequest
             'photo_path' => ['nullable', 'image', 'max:5120'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'photo_path.uploaded' => 'The photo could not be uploaded. Make sure the file is 5 MB or smaller.',
+        ];
+    }
 }

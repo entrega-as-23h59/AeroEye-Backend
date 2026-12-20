@@ -35,4 +35,15 @@ class StoreEnterpriseRequest extends FormRequest
             'admin.photo_path' => ['nullable', 'image', 'max:5120'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'logo_path.uploaded' => 'The logo could not be uploaded. Make sure the file is 5 MB or smaller.',
+            'admin.photo_path.uploaded' => 'The admin photo could not be uploaded. Make sure the file is 5 MB or smaller.',
+        ];
+    }
 }
