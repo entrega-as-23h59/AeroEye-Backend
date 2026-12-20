@@ -24,7 +24,7 @@ class AnomalyResource extends JsonResource
             'type' => $this->type,
             'status' => $this->status,
             'image_url' => $this->media_path
-                ? Storage::disk('local')->temporaryUrl($this->media_path, now()->addMinutes(30))
+                ? Storage::disk('local')->temporaryUrl($this->media_path, now()->addHours(24))
                 : null,
             'annotations' => $this->annotations,
             'solved_at' => $this->solved_at,

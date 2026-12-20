@@ -114,7 +114,7 @@ Route::post('drones/token/refresh', [DroneController::class, 'refreshToken'])
     ->name('drones.token.refresh');
 
 Route::middleware(['auth:sanctum', 'drone'])->group(function () {
-    Route::post('drones/{drone}/ping', [DroneController::class, 'ping'])
+    Route::post('drones/ping', [DroneController::class, 'ping'])
         ->name('drones.ping');
     Route::post('history', [HistoryController::class, 'store'])
         ->middleware('throttle:60,1')

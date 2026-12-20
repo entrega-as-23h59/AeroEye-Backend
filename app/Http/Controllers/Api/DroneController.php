@@ -33,9 +33,9 @@ class DroneController extends Controller
         );
     }
 
-    public function ping(Request $request, Drone $drone): JsonResponse
+    public function ping(Request $request): JsonResponse
     {
-        Gate::authorize('ping', $drone);
+        $drone = request()->user();
 
         $data = $request->validate([
             'battery_level' => ['nullable', 'integer', 'between:0,100'],

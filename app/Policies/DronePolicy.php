@@ -34,11 +34,6 @@ class DronePolicy
         return $user->hasRole(UserRole::Admin, UserRole::Manager);
     }
 
-    public function ping(Drone $actor, Drone $drone): bool
-    {
-        return $actor->is($drone);
-    }
-
     public function refreshToken(User|Drone $actor): bool
     {
         return $actor instanceof Drone && $actor->tokenCan('token:refresh');
