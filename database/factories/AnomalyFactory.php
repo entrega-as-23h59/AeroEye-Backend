@@ -35,12 +35,7 @@ class AnomalyFactory extends Factory
 
     public function ofType(AnomalyType $type): static
     {
-        return $this->state([
-            'type' => $type,
-            'media_path' => in_array($type, [AnomalyType::Smoke, AnomalyType::Oil], true)
-                ? "anomalies/demo/{$type->value}.jpg"
-                : null,
-        ]);
+        return $this->state(['type' => $type]);
     }
 
     public function withStatus(AnomalyStatus $status, ?User $technician = null): static

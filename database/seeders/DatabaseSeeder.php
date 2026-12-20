@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             HistorySeeder::class,
             AnomalySeeder::class,
             DemoSeeder::class,
+            ImageSeeder::class,
         ]);
     }
 }
