@@ -178,4 +178,13 @@ class AnomalyController extends Controller
 
         return response()->noContent();
     }
+
+    public function annotations(Anomaly $anomaly)
+    {
+        Gate::authorize('view', $anomaly);
+
+        return response()->json([
+            'annotations' => $anomaly->annotations,
+        ]);
+    }
 }

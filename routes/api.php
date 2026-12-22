@@ -39,6 +39,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
 
     Route::apiResource('history', HistoryController::class)->except('store');
     Route::apiResource('anomalies', AnomalyController::class)->except('store');
+    Route::get('anomalies/{anomaly}/annotations', [AnomalyController::class, 'annotations'])
+        ->name('anomalies.annotations');
 
     Route::post('enterprises/{enterprise}/replace-admin', [EnterpriseController::class, 'replaceAdmin'])
         ->name('enterprises.replace-admin');
