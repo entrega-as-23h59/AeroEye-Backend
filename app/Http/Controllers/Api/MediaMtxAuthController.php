@@ -30,7 +30,7 @@ class MediaMtxAuthController extends Controller
 
 
             // Must be a valid Drone token (prevents Users from publishing)
-            if (!$tokenable instanceof Drone || !$tokenable->tokenCan('telemetry:write')) {
+            if (!$tokenable instanceof Drone) {
                 return response()->json(['ok' => false, 'message' => 'Unauthorized publisher'], 401);
             }
 
@@ -83,7 +83,7 @@ class MediaMtxAuthController extends Controller
     {
         Gate::authorize('watch', $drone);
 
-        $url = rtrim(config('app.mediamtx_auth_url'), '/');
+        $url = rtrim(config('app.mediamtx_public_url'), '/');
         $id = $drone->id;
 
         return response()->json([
@@ -101,10 +101,12 @@ class MediaMtxAuthController extends Controller
         }
 
         $id = $drone->id;
+        $url = rtrim(config('app.mediamtx_public_url'), '/');
+
 
         return response()->json([
             'drone_id' => $id,
-            'listener_url' => config('app.mediamtx_public_url')."/drone{$id}",
+            'listener_url' => $url."/drone{$id}",
         ]);
     }
 

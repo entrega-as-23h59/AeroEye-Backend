@@ -56,8 +56,6 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
-    'mediamtx_auth_url' => env('MEDIAMTX_AUTH_URL', 'http://localhost:8889'),
-
     'mediamtx_public_url' => env('MEDIAMTX_PUBLIC_URL', 'rtsp://localhost:8554'),
 
     /*
