@@ -12,7 +12,6 @@ class DronePolicy
     /**
      * Determine whether the user can view any models.
      */
-
     public function viewAny(User $user): bool
     {
         return true;
@@ -82,5 +81,15 @@ class DronePolicy
     public function forceDelete(User $user, Drone $drone): bool
     {
         return false;
+    }
+
+    public function watch(User $user, Drone $drone): bool
+    {
+        if ($user->hasRole(UserRole::Admin)) {
+            return $this->view($user, $drone);
+        }
+
+        return $user->hasRole(UserRole::Manager, UserRole::Technician, UserRole::Operator)
+            && Anomaly::visibleTo($user)->forDrone($drone->id)->exists();
     }
 }

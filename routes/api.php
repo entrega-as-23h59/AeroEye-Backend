@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\EnterpriseController;
 use App\Http\Controllers\Api\FactoryController;
 use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\MachineController;
+use App\Http\Controllers\Api\MediaMtxAuthController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,16 @@ Route::post('/set-password', [AuthController::class, 'setPassword'])
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->middleware('throttle:6,1')
     ->name('reset-password');
+
+Route::middleware(['auth:sanctum', 'drone'])->group(function () {
+    Route::post('drones/ping', [DroneController::class, 'ping'])
+        ->name('drones.ping');
+    Route::post('history', [HistoryController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('history.store');
+    Route::get('drones/stream', [MediaMtxAuthController::class, 'drone'])
+        ->name('drones.self.stream');
+});
 
 Route::middleware(['auth:sanctum', 'user'])->group(function () {
     Route::get('/me', fn (Request $request) => $request->user());
@@ -75,6 +86,9 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->withTrashed()
         ->name('drones.force-delete');
 
+    Route::get('/drones/{drone}/stream', [MediaMtxAuthController::class, 'stream'])
+        ->name('drones.stream');
+
     Route::patch('history/{history}/restore', [HistoryController::class, 'restore'])
         ->withTrashed()
         ->name('history.restore');
@@ -117,10 +131,6 @@ Route::post('drones/token/refresh', [DroneController::class, 'refreshToken'])
     ->middleware(['auth:sanctum', 'throttle:10,1'])
     ->name('drones.token.refresh');
 
-Route::middleware(['auth:sanctum', 'drone'])->group(function () {
-    Route::post('drones/ping', [DroneController::class, 'ping'])
-        ->name('drones.ping');
-    Route::post('history', [HistoryController::class, 'store'])
-        ->middleware('throttle:60,1')
-        ->name('history.store');
-});
+// mediamtx internal route
+Route::post('/mediamtx/auth', [MediaMtxAuthController::class, 'authenticate'])
+    ->name('mediamtx.auth');
