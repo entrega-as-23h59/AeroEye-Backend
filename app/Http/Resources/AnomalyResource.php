@@ -19,6 +19,7 @@ class AnomalyResource extends JsonResource
         return [
             'id' => $this->id,
             'history_id' => $this->history_id,
+            'drone_id' => $this->history?->drone_id,
             'technician_id' => $this->technician_id,
             'technician_name' => $this->technician?->name,
             'type' => $this->type,
