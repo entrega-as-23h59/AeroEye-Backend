@@ -79,6 +79,8 @@ Route::middleware(['auth:sanctum', 'user'])->group(function () {
         ->name('machines.force-delete');
     Route::post('drones/{drone}/token', [DroneController::class, 'issueToken'])
         ->name('drones.token.issue');
+    Route::delete('drones/{drone}/token', [DroneController::class, 'revokeToken'])
+        ->name('drones.token.revoke');
     Route::patch('drones/{drone}/restore', [DroneController::class, 'restore'])
         ->withTrashed()
         ->name('drones.restore');

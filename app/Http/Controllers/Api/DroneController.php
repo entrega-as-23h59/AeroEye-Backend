@@ -35,7 +35,7 @@ class DroneController extends Controller
 
     public function ping(Request $request): JsonResponse
     {
-        $drone = request()->user();
+        $drone = request()->drone();
 
         $data = $request->validate([
             'battery_level' => ['nullable', 'integer', 'between:0,100'],
@@ -72,6 +72,15 @@ class DroneController extends Controller
         $drone->tokens()->delete();
 
         return response()->json($drone->issueTokens(), 201);
+    }
+
+    public function revokeToken(Drone $drone): JsonResponse
+    {
+        Gate::authorize('issueToken', $drone);
+
+        $drone->tokens()->delete();
+
+        return response()->json(['message' => 'Tokens revoked.']);
     }
 
     public function refreshToken(Request $request): JsonResponse
