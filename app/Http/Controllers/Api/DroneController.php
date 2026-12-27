@@ -35,7 +35,7 @@ class DroneController extends Controller
 
     public function ping(Request $request): JsonResponse
     {
-        $drone = request()->drone();
+        $drone = $request->user();
 
         $data = $request->validate([
             'battery_level' => ['nullable', 'integer', 'between:0,100'],
