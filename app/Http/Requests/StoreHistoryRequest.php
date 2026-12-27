@@ -38,8 +38,9 @@ class StoreHistoryRequest extends FormRequest
                     ->where('factory_id', $this->drone()->factory_id)
                     ->whereNull('deleted_at'),
             ],
-            'registered_temperature' => ['required', 'numeric', 'between:-999.99,999.99'],
-            'registered_noise' => ['required', 'numeric', 'between:0,999.99'],
+            // Null or missing when the drone's sensor had no reading.
+            'registered_temperature' => ['nullable', 'numeric', 'between:-999.99,999.99'],
+            'registered_noise' => ['nullable', 'numeric', 'between:0,999.99'],
             'recorded_at' => ['required', 'date', 'before_or_equal:+1 minute'],
             'battery_level' => ['nullable', 'integer', 'between:0,100'],
             'detections' => ['nullable', 'array'],

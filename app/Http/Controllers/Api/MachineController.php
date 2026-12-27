@@ -9,6 +9,7 @@ use App\Http\Requests\StoreMachineRequest;
 use App\Http\Requests\UpdateMachineRequest;
 use App\Http\Resources\MachineResource;
 use App\Models\Factory;
+use App\Models\History;
 use App\Models\Machine;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -68,7 +69,10 @@ class MachineController extends Controller
         $averages = $machine->history()
             ->where('recorded_at', '>=', $days->first())
             ->where('recorded_at', '<', today()->addDay())
-            ->selectRaw('DATE(recorded_at) as day, AVG(registered_temperature) as temperature, AVG(registered_noise) as noise')
+            ->selectRaw(
+                'DATE(recorded_at) as day, AVG(NULLIF(registered_temperature, ?)) as temperature, AVG(NULLIF(registered_noise, ?)) as noise',
+                [History::NO_READING, History::NO_READING]
+            )
             ->groupByRaw('DATE(recorded_at)')
             ->toBase()
             ->get()

@@ -15,7 +15,7 @@ class CreateHistory
     public function __construct(private CreateAnomalies $recordAnomalies) {}
 
     /**
-     * @param  array{machine_id: int, registered_temperature: float|int|string, registered_noise: float|int|string, recorded_at: string, battery_level?: int|null, detections?: array<int, array{type: string, image: UploadedFile}>}  $data
+     * @param  array{machine_id: int, registered_temperature?: float|int|string|null, registered_noise?: float|int|string|null, recorded_at: string, battery_level?: int|null, detections?: array<int, array{type: string, image: UploadedFile}>}  $data
      */
     public function handle(Drone $drone, array $data): History
     {
@@ -24,8 +24,8 @@ class CreateHistory
 
             $history = $machine->history()->create([
                 'drone_id' => $drone->id,
-                'registered_temperature' => $data['registered_temperature'],
-                'registered_noise' => $data['registered_noise'],
+                'registered_temperature' => $data['registered_temperature'] ?? null,
+                'registered_noise' => $data['registered_noise'] ?? null,
                 'recorded_at' => Carbon::parse($data['recorded_at'])->setTimezone(config('app.timezone')),
             ]);
 

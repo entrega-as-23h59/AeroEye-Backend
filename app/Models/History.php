@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\HistoryFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,9 @@ class History extends Model
     /** @use HasFactory<HistoryFactory> */
     use HasFactory, SoftDeletes;
 
+    /** Stored when the sensor had no reading, as the columns are not nullable. */
+    public const NO_READING = -999;
+
     protected $table = 'history';
 
     protected $fillable = ['drone_id', 'machine_id', 'registered_temperature', 'registered_noise', 'recorded_at'];
@@ -26,11 +30,31 @@ class History extends Model
     protected function casts(): array
     {
         return [
-            'registered_temperature' => 'float',
-            'registered_noise' => 'float',
             'recorded_at' => 'datetime',
         ];
     }
+
+    protected function registeredTemperature(): Attribute
+    {
+        return $this->reading();
+    }
+
+    protected function registeredNoise(): Attribute
+    {
+        return $this->reading();
+    }
+
+    /** Exposes a missing reading as null, whatever is stored in the database. */
+    private function reading(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value): ?float => $value === null || (float) $value === (float) self::NO_READING
+                ? null
+                : (float) $value,
+            set: fn ($value) => $value ?? self::NO_READING,
+        );
+    }
+
     public function drone() :BelongsTo
     {
         return $this->belongsTo(Drone::class);
