@@ -47,7 +47,7 @@ class StoreHistoryRequest extends FormRequest
             'detections.*.type' => [
                 'required',
                 'distinct',
-                Rule::enum(AnomalyType::class)->only([AnomalyType::Smoke, AnomalyType::Oil]),
+                Rule::in([AnomalyType::Smoke->value, AnomalyType::Oil->value, 'oil_leak']),
             ],
             'detections.*.image' => ['required', 'image', 'max:5120'],
         ];

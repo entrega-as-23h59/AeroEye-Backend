@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\CreateHistory;
+use App\Enums\AnomalyType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IndexHistoryRequest;
 use App\Http\Requests\StoreHistoryRequest;
@@ -31,7 +32,15 @@ class HistoryController extends Controller
 
     public function store(StoreHistoryRequest $request, CreateHistory $recordDroneReading): JsonResponse
     {
-        $history = $recordDroneReading->handle($request->drone(), $request->validated());
+        $data = $request->validated();
+        $data['detections'] = array_map(
+            static fn (array $detection): array => $detection['type'] === 'oil_leak'
+                ? [...$detection, 'type' => AnomalyType::Oil->value]
+                : $detection,
+            $data['detections'] ?? [],
+        );
+
+        $history = $recordDroneReading->handle($request->drone(), $data);
 
         return (new HistoryResource($history->load('anomalies')))->response()->setStatusCode(201);
     }
